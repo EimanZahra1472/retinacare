@@ -1,0 +1,55 @@
+# RetinaCare: notes for Claude Code sessions
+
+CS320 (NUST SEECS, Fall 2026) project by Eiman Zahra and Fatima Ahmad: multi-label
+retinal disease recognition on MedIMeta `fundus` (RFMiD), plus the RetinaCare web app.
+The proposal PDF in this folder is the agreement with the instructor. Deadline: **21 Dec 2026**.
+
+## Rules that must never be broken
+1. **No invented results.** Every number/plot/table comes from a real run, read from saved files.
+   Not run yet → write "not run yet". No placeholder numbers in app or report.
+2. **No test leakage.** Official splits unchanged. Train on train; choose epochs, hyperparameters,
+   loss, augmentation, architecture and thresholds on val only. Only `scripts/evaluate_test.py`
+   may load the test split (guarded by `allow_test`; `tests/test_no_leakage.py`). Thresholds and
+   frozen choices are committed BEFORE evaluate_test.py runs.
+3. **One change at a time** between compared experiments.
+4. **Report bad results too.** No extra tuning to make the proposed model win.
+5. **Do not guess facts.** Label order/names/split sizes from dataset files; full names from the
+   RFMiD paper (cited in `src/retinacare/data/labels.py`), otherwise "unverified".
+6. **Not a medical device.** "Academic and educational use only. Not a diagnosis." on analysis
+   page, explanation page, every report. No treatment advice. Outputs are "model scores".
+7. **Do not fake authorship.** Claude's help is logged in `docs/AI_USAGE.md`; commits carry the
+   Claude co-author line.
+- Smoke tests (CPU, tiny subsets, `smoke: true`, run ids `smoke_*`) are never results.
+- Do not touch the git repo in `C:\Users\user`. This repo's top level is `RetinaCare/`.
+- Before every push: no dataset, checkpoints, `.npz`, zips or tokens staged (`git diff --cached --stat`).
+
+## Scope for the deadline (agreed 2026-12-19)
+Must: E0–E4 (one seed each), correct evaluation, Grad-CAM, all six app modules (Dashboard,
+Learning Center with 6 sourced articles, History kept simple), report material, README, AI_USAGE.
+Skipped: E5 and extra seeds (list as "not done" in the report). Viva guide written last.
+
+## Commands (Windows, from repo root)
+```
+.venv\Scripts\python -m pytest -q                       # all tests (uses data/fundus if present)
+.venv\Scripts\python scripts\eda.py --data-root data\fundus --out results\eda --check-images
+.venv\Scripts\python scripts\train.py --config configs\smoke.yaml --data-root data\fundus --runs-root runs\smoke --max-train-samples 32 --max-val-samples 32 --num-workers 0
+.venv\Scripts\python scripts\make_colab_notebook.py     # regenerate notebooks/colab_train.ipynb
+```
+Data: `data/raw/fundus.zip` (md5 e3ef6be180ec9583889d7ad8823e6eee, Zenodo record 7884735)
+extracted to `data/fundus/` (images.hdf5 skipped). Training runs on Colab (free T4) via
+`notebooks/colab_train.ipynb`; results come back as a zip, unzipped into `runs/`.
+
+## Layout
+`src/retinacare/{data,models,losses,training,evaluation,explain}`, `scripts/`, `configs/`,
+`tests/`, `results/` (EDA, test evaluation, exported JSON for the app), `runs/` (gitignored
+checkpoints), `backend/` (FastAPI), `frontend/` (React+Vite+TS+Tailwind), `docs/`.
+
+## Status
+- [x] Phase 1: repo, venv (torch 2.6.0+cpu), dataset downloaded + verified, EDA (results/eda)
+- [x] Phase 2 code: dataset, preprocessing, models, losses, metrics, thresholds, bootstrap,
+      trainer (AMP, resume), Grad-CAM, tests (26 passing), Colab notebook
+- [ ] GitHub private repo + Colab session 1 (E0, E1, E2): waiting for user
+- [ ] Augmentation decision (val only) → E3, E4 on Colab
+- [ ] Freeze choices + thresholds → evaluate_test.py → error analysis, Grad-CAM figures
+- [ ] Backend, frontend (build during Colab training; "not available yet" until a model exists)
+- [ ] Docs: README, report_material, demo_script, AI_USAGE, viva_guide (last)

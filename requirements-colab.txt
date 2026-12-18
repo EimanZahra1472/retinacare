@@ -1,0 +1,5 @@
+# Colab: torch, torchvision, numpy, pandas, scikit-learn, matplotlib and pillow are
+# already installed and must NOT be replaced (replacing torch breaks CUDA).
+# Only add what Colab lacks. Exact versions used are recorded in each run's env.json.
+pyyaml
+pytest

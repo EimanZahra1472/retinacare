@@ -1,0 +1,139 @@
+{
+  "source": "computed from dataset files by scripts/eda.py",
+  "label_names_source": "Pachade et al. (2021), Retinal Fundus Multi-Disease Image Dataset (RFMiD), Data 6(2):14, https://doi.org/10.3390/data6020014, section 3.2",
+  "n_images": {
+    "train": 1920,
+    "val": 640,
+    "test": 640
+  },
+  "num_labels": 45,
+  "zero_label_images": {
+    "train": 401,
+    "val": 134,
+    "test": 134
+  },
+  "multi_label_images(>=2)": {
+    "train": 458,
+    "val": 152,
+    "test": 139
+  },
+  "mean_labels_per_image": {
+    "train": 1.078,
+    "val": 1.083,
+    "test": 1.045
+  },
+  "max_labels_per_image": {
+    "train": 5,
+    "val": 3,
+    "test": 4
+  },
+  "labels_with_zero_positives": {
+    "train": [
+      "ODPM",
+      "HR"
+    ],
+    "val": [
+      "CB",
+      "MNF",
+      "HR",
+      "MCA",
+      "HPED",
+      "CL"
+    ],
+    "test": [
+      "ODPM",
+      "MNF",
+      "CRAO",
+      "PTCR",
+      "MCA",
+      "VS",
+      "BRAO",
+      "PLQ",
+      "HPED"
+    ]
+  },
+  "labels_with_lt5_train_positives": [
+    "CWS",
+    "CB",
+    "ODPM",
+    "PRH",
+    "MNF",
+    "HR",
+    "CRAO",
+    "TD",
+    "CME",
+    "CF",
+    "VH",
+    "MCA",
+    "VS",
+    "BRAO",
+    "PLQ",
+    "HPED",
+    "CL"
+  ],
+  "labels_with_lt5_val_positives": [
+    "TV",
+    "AH",
+    "ST",
+    "PT",
+    "MHL",
+    "RP",
+    "CWS",
+    "CB",
+    "ODPM",
+    "PRH",
+    "MNF",
+    "HR",
+    "CRAO",
+    "TD",
+    "CME",
+    "PTCR",
+    "CF",
+    "VH",
+    "MCA",
+    "VS",
+    "BRAO",
+    "PLQ",
+    "HPED",
+    "CL"
+  ],
+  "labels_with_ge10_train_positives": 24,
+  "missing_label_values": 0,
+  "label_values": [
+    0,
+    1
+  ],
+  "disease_presence_equals_any_label": true,
+  "original_image_sizes": {
+    "(2144, 1424)": 2427,
+    "(4288, 2848)": 497,
+    "(2048, 1536)": 276
+  },
+  "splits_vs_original_splits": {
+    "train": {
+      "identical_order": true,
+      "same_set": true
+    },
+    "val": {
+      "identical_order": true,
+      "same_set": true
+    },
+    "test": {
+      "identical_order": true,
+      "same_set": true
+    }
+  },
+  "image_checks": {
+    "n_checked": 3200,
+    "corrupt_or_missing": [],
+    "image_sizes": {
+      "(224, 224)": 3200
+    },
+    "image_modes": {
+      "RGB": 3200
+    },
+    "exact_duplicate_groups": 0,
+    "exact_duplicate_groups_across_splits": 0,
+    "cross_split_duplicates": []
+  }
+}

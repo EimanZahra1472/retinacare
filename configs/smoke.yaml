@@ -1,0 +1,14 @@
+# SMOKE TEST ONLY: checks the pipeline runs end to end on CPU with a tiny subset.
+# Its numbers are meaningless and must never be reported as results.
+run_id: smoke_densenet
+smoke: true
+seed: 42
+epochs: 3
+amp: false
+model: {name: densenet121, pretrained: false}
+freeze: {epochs: 1, lr: 0.001}
+optim: {name: adamw, lr: 0.0001, weight_decay: 0.0001}
+scheduler: {name: plateau, factor: 0.5, patience: 2}
+early_stopping: {patience: 6}
+data: {augment: true, batch_size: 8, num_workers: 0}
+loss: {name: focal, gamma: 2.0, alpha: null}

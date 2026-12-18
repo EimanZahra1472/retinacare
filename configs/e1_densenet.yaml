@@ -1,0 +1,12 @@
+# E1: pretrained DenseNet121, no augmentation, BCE. Compare with E0.
+run_id: E1_densenet_bce
+seed: 42
+epochs: 30                 # max, including the head-only epochs
+amp: true
+model: {name: densenet121, pretrained: true}
+freeze: {epochs: 3, lr: 0.001}                       # head only, backbone frozen
+optim: {name: adamw, lr: 0.0001, weight_decay: 0.0001}
+scheduler: {name: plateau, factor: 0.5, patience: 2} # on val macro PR-AUC
+early_stopping: {patience: 6}
+data: {augment: false, batch_size: 32, num_workers: 2}
+loss: {name: bce}

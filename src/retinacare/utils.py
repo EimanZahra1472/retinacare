@@ -1,0 +1,77 @@
+"""Small helpers: seeding, run metadata, safe file writes."""
+from __future__ import annotations
+
+import json
+import os
+import platform
+import random
+import subprocess
+from pathlib import Path
+
+import numpy as np
+import torch
+
+
+def set_seed(seed: int) -> None:
+    random.seed(seed)
+    np.random.seed(seed)
+    torch.manual_seed(seed)
+    torch.cuda.manual_seed_all(seed)
+
+
+def git_info(repo_dir: str | Path = ".") -> dict:
+    def run(*args):
+        try:
+            return subprocess.check_output(["git", *args], cwd=repo_dir, stderr=subprocess.DEVNULL,
+                                           text=True).strip()
+        except Exception:
+            return None
+    return {"commit": run("rev-parse", "HEAD"),
+            "dirty": bool(run("status", "--porcelain", "--untracked-files=no"))}
+
+
+def env_info() -> dict:
+    return {
+        "python": platform.python_version(),
+        "torch": torch.__version__,
+        "cuda_available": torch.cuda.is_available(),
+        "gpu": torch.cuda.get_device_name(0) if torch.cuda.is_available() else None,
+        "numpy": np.__version__,
+    }
+
+
+def atomic_torch_save(obj, path: str | Path) -> None:
+    """Write to a temp file then rename, so a Colab disconnect mid-save
+    cannot leave a half-written checkpoint."""
+    path = Path(path)
+    tmp = path.with_suffix(path.suffix + ".tmp")
+    torch.save(obj, tmp)
+    os.replace(tmp, path)
+
+
+def write_json(obj, path: str | Path) -> None:
+    path = Path(path)
+    tmp = path.with_suffix(path.suffix + ".tmp")
+    tmp.write_text(json.dumps(obj, indent=2, default=_json_default), encoding="utf-8")
+    os.replace(tmp, path)
+
+
+def _json_default(o):
+    if isinstance(o, (np.floating,)):
+        return None if np.isnan(o) else float(o)
+    if isinstance(o, (np.integer,)):
+        return int(o)
+    if isinstance(o, np.ndarray):
+        return o.tolist()
+    raise TypeError(type(o))
+
+
+def nan_to_none(d):
+    """Replace float NaN by None recursively (valid JSON: NaN is not)."""
+    if isinstance(d, dict):
+        return {k: nan_to_none(v) for k, v in d.items()}
+    if isinstance(d, list):
+        return [nan_to_none(v) for v in d]
+    if isinstance(d, float) and d != d:
+        return None
+    return d

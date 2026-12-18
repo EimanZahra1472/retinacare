@@ -1,0 +1,12 @@
+# E2: E1 + augmentation (the only change). Compare with E1.
+run_id: E2_densenet_aug_bce
+seed: 42
+epochs: 30                 # max, including the head-only epochs
+amp: true
+model: {name: densenet121, pretrained: true}
+freeze: {epochs: 3, lr: 0.001}                       # head only, backbone frozen
+optim: {name: adamw, lr: 0.0001, weight_decay: 0.0001}
+scheduler: {name: plateau, factor: 0.5, patience: 2} # on val macro PR-AUC
+early_stopping: {patience: 6}
+data: {augment: true, batch_size: 32, num_workers: 2}
+loss: {name: bce}

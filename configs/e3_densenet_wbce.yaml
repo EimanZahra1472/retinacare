@@ -1,0 +1,13 @@
+# E3: best of E1/E2 + weighted BCE (the only change). augment is set from the
+# E1 vs E2 validation comparison, recorded in docs/decisions.md. null = not decided yet.
+run_id: E3_densenet_weighted_bce
+seed: 42
+epochs: 30                 # max, including the head-only epochs
+amp: true
+model: {name: densenet121, pretrained: true}
+freeze: {epochs: 3, lr: 0.001}                       # head only, backbone frozen
+optim: {name: adamw, lr: 0.0001, weight_decay: 0.0001}
+scheduler: {name: plateau, factor: 0.5, patience: 2} # on val macro PR-AUC
+early_stopping: {patience: 6}
+data: {augment: null, batch_size: 32, num_workers: 2}
+loss: {name: weighted_bce, pos_weight_mode: sqrt, pos_weight_cap: 10.0}

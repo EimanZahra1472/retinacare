@@ -1,0 +1,38 @@
+# Environments
+.venv/
+__pycache__/
+*.pyc
+.pytest_cache/
+*.egg-info/
+
+# Data, weights, uploads: never commit (see README for how to get them)
+data/
+*.zip
+*.pt
+*.pth
+*.ckpt
+*.npz
+*.hdf5
+*.tiff
+backend/storage/
+backend/*.db
+
+# Runs: keep only small text artefacts (configs, histories, metrics)
+runs/**/checkpoints/
+runs/**/*.pt
+
+# Secrets
+.env
+*.token
+secrets*
+
+# Frontend
+frontend/node_modules/
+frontend/dist/
+
+# OS / editors
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
+runs/smoke/

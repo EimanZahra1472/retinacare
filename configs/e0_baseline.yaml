@@ -1,0 +1,11 @@
+# E0: baseline CNN exactly as in the proposal. Reference run.
+run_id: E0_baseline_cnn
+seed: 42
+epochs: 20                 # proposal: "approximately 20"; best epoch chosen on val
+amp: true
+model: {name: baseline_cnn, pretrained: false}
+data: {augment: false, batch_size: 32, num_workers: 2}
+loss: {name: bce}
+optim: {name: adam, lr: 0.001, weight_decay: 0.0}   # plain Adam, no weight decay
+scheduler: {name: none}                              # no LR schedule for E0
+early_stopping: null                                 # all 20 epochs run
