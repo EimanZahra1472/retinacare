@@ -26,17 +26,17 @@ def git_info(repo_dir: str | Path = ".") -> dict:
                                            text=True).strip()
         except Exception:
             return None
-    commit = run("rev-parse", "HEAD")
-    if commit is None:
-        # Colab: the code arrives as a zip made by scripts/make_code_zip.py (no .git folder);
-        # that zip carries CODE_VERSION.json with the commit it was packed from.
-        version_file = Path(repo_dir) / "CODE_VERSION.json"
-        if version_file.exists():
-            v = json.loads(version_file.read_text(encoding="utf-8"))
-            return {"commit": v.get("commit"), "dirty": v.get("dirty"), "source": "CODE_VERSION.json"}
+    # A folder unpacked from scripts/make_code_zip.py (Colab) has no .git of its own but carries
+    # CODE_VERSION.json with the commit it was packed from. Prefer it: `git` would otherwise
+    # report the commit of whatever repository happens to contain the folder.
+    version_file = Path(repo_dir) / "CODE_VERSION.json"
+    if version_file.exists():
+        v = json.loads(version_file.read_text(encoding="utf-8"))
+        return {"commit": v.get("commit"), "dirty": v.get("dirty"), "source": "CODE_VERSION.json"}
+    if not (Path(repo_dir) / ".git").exists():
         return {"commit": None, "dirty": None, "source": "unknown"}
-    return {"commit": commit, "dirty": bool(run("status", "--porcelain", "--untracked-files=no")),
-            "source": "git"}
+    return {"commit": run("rev-parse", "HEAD"),
+            "dirty": bool(run("status", "--porcelain", "--untracked-files=no")), "source": "git"}
 
 
 def env_info() -> dict:
