@@ -24,6 +24,8 @@ Deadline: **21 Dec 2026**.
 - Smoke tests (CPU, tiny subsets, `smoke: true`, run ids `smoke_*`) are never results.
 - Do not touch the git repo in `C:\Users\user`. This repo's top level is `RetinaCare/`.
 - Before every push: no dataset, checkpoints, `.npz`, zips or tokens staged (`git diff --cached --stat`).
+- PDFs (course documents, final report), `.docx`, checkpoints and the dataset stay out of git (`.gitignore`).
+  The final report PDF is copied into the submission folder separately. Never force push.
 
 ## Scope for the deadline (agreed 2026-12-19)
 Must: E0–E4 (one seed each), correct evaluation, Grad-CAM, all six app modules (Dashboard,
@@ -46,8 +48,10 @@ App priority: Retinal Image Analysis + Explainable AI first, the other four kept
 ```
 Data: `data/raw/fundus.zip` (md5 e3ef6be180ec9583889d7ad8823e6eee, Zenodo record 7884735)
 extracted to `data/fundus/` (images.hdf5 skipped). Training runs on Colab (free T4) via
-`notebooks/colab_train.ipynb`. No GitHub: code goes to Colab as a zip (`make_code_zip.py`, committed
-files only, carries the commit hash); results come back as a zip (`import_runs.py`).
+`notebooks/colab_train.ipynb`. Code is on the private GitHub repo
+https://github.com/EimanZahra1472/retinacare (remote `origin`, branch `main`, tag `ui-v1`). Colab
+training still uses the code zip, not GitHub (`make_code_zip.py`, committed files only, carries the
+commit hash); results come back as a zip (`import_runs.py`).
 `.gitignore` uses `/data/` (root only): an unanchored `data/` once hid `src/retinacare/data/`.
 
 ## Layout
