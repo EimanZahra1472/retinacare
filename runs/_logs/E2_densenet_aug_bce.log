@@ -1,0 +1,27 @@
+[E2_densenet_aug_bce] ep 00 head lr 1.0e-03 train 0.1200 val 0.0817 PR-AUC 0.0870 (39 labels) * 12.9s
+[E2_densenet_aug_bce] ep 01 head lr 1.0e-03 train 0.0754 val 0.0761 PR-AUC 0.1162 (39 labels) * 11.6s
+[E2_densenet_aug_bce] ep 02 head lr 1.0e-03 train 0.0705 val 0.0728 PR-AUC 0.1448 (39 labels) * 10.7s
+[E2_densenet_aug_bce] ep 03 full lr 1.0e-04 train 0.0648 val 0.0617 PR-AUC 0.2152 (39 labels) * 16.2s
+[E2_densenet_aug_bce] ep 04 full lr 1.0e-04 train 0.0505 val 0.0573 PR-AUC 0.2485 (39 labels) * 18.3s
+[E2_densenet_aug_bce] ep 05 full lr 1.0e-04 train 0.0432 val 0.0554 PR-AUC 0.2933 (39 labels) * 17.5s
+[E2_densenet_aug_bce] ep 06 full lr 1.0e-04 train 0.0382 val 0.0531 PR-AUC 0.3190 (39 labels) * 17.6s
+[E2_densenet_aug_bce] ep 07 full lr 1.0e-04 train 0.0334 val 0.0544 PR-AUC 0.3082 (39 labels)  17.4s
+[E2_densenet_aug_bce] ep 08 full lr 1.0e-04 train 0.0294 val 0.0523 PR-AUC 0.3214 (39 labels) * 16.9s
+[E2_densenet_aug_bce] ep 09 full lr 1.0e-04 train 0.0263 val 0.0548 PR-AUC 0.3245 (39 labels) * 18.5s
+[E2_densenet_aug_bce] ep 10 full lr 1.0e-04 train 0.0224 val 0.0529 PR-AUC 0.3492 (39 labels) * 17.7s
+[E2_densenet_aug_bce] ep 11 full lr 1.0e-04 train 0.0200 val 0.0532 PR-AUC 0.3531 (39 labels) * 17.8s
+[E2_densenet_aug_bce] ep 12 full lr 1.0e-04 train 0.0182 val 0.0539 PR-AUC 0.3546 (39 labels) * 17.7s
+[E2_densenet_aug_bce] ep 13 full lr 1.0e-04 train 0.0153 val 0.0566 PR-AUC 0.3468 (39 labels)  17.9s
+[E2_densenet_aug_bce] ep 14 full lr 1.0e-04 train 0.0141 val 0.0542 PR-AUC 0.3462 (39 labels)  17.8s
+[E2_densenet_aug_bce] ep 15 full lr 1.0e-04 train 0.0123 val 0.0577 PR-AUC 0.3480 (39 labels)  17.6s
+[E2_densenet_aug_bce] ep 16 full lr 5.0e-05 train 0.0102 val 0.0549 PR-AUC 0.3610 (39 labels) * 17.8s
+[E2_densenet_aug_bce] ep 17 full lr 5.0e-05 train 0.0093 val 0.0547 PR-AUC 0.3618 (39 labels) * 17.3s
+[E2_densenet_aug_bce] ep 18 full lr 5.0e-05 train 0.0083 val 0.0550 PR-AUC 0.3698 (39 labels) * 17.6s
+[E2_densenet_aug_bce] ep 19 full lr 5.0e-05 train 0.0077 val 0.0555 PR-AUC 0.3564 (39 labels)  17.8s
+[E2_densenet_aug_bce] ep 20 full lr 5.0e-05 train 0.0071 val 0.0584 PR-AUC 0.3518 (39 labels)  17.8s
+[E2_densenet_aug_bce] ep 21 full lr 5.0e-05 train 0.0064 val 0.0559 PR-AUC 0.3582 (39 labels)  17.1s
+[E2_densenet_aug_bce] ep 22 full lr 2.5e-05 train 0.0059 val 0.0561 PR-AUC 0.3594 (39 labels)  17.5s
+[E2_densenet_aug_bce] ep 23 full lr 2.5e-05 train 0.0056 val 0.0568 PR-AUC 0.3577 (39 labels)  17.0s
+[E2_densenet_aug_bce] ep 24 full lr 2.5e-05 train 0.0055 val 0.0566 PR-AUC 0.3623 (39 labels)  16.7s
+[E2_densenet_aug_bce] early stopping at epoch 24 (no improvement for 6 epochs)
+[E2_densenet_aug_bce] done. best val macro PR-AUC 0.3698 at epoch 18

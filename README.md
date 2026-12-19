@@ -42,6 +42,17 @@ https://zenodo.org/records/7884735 and extract it so that `data/fundus/info.yaml
 On a slow connection, `python scripts/fetch_partial_dataset.py` gets only the label files and a few
 images, which is enough for the tests.
 
+## Model checkpoints (not in the repo)
+The trained weights (`runs/<run id>/checkpoints/best.pt`; 29 MB for the final model E3) are not
+in git. The small run records next to them (`config.yaml`, `history.json`, `run_info.json`,
+`val_metrics.json`) are. To get the weights:
+- from the submission folder, which has the E3 (final) and E0 (baseline) checkpoints: copy its
+  `runs/` folder over this one; or
+- retrain on Colab (step 1 of the workflow below) and import the results zip with
+  `python scripts/import_runs.py <zip>`. A retrained model gives different weights and scores.
+The app serves a checkpoint only if its SHA-256 matches `checkpoint_sha256` in
+`results/thresholds/<run id>.json`, so the saved thresholds are never paired with other weights.
+
 ## Workflow
 1. Train on Colab (T4): commit, run `python scripts/make_code_zip.py`, upload `dist/retinacare_code_<commit>.zip`
    to Google Drive `MyDrive/retinacare/code/`, open `notebooks/colab_train.ipynb` in Colab, run the cells.

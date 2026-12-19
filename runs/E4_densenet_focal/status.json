@@ -1,0 +1,8 @@
+{
+  "finished": true,
+  "best_epoch": 17,
+  "best_val_macro_pr_auc": 0.36106727604614475,
+  "epochs_run": 24,
+  "smoke_test": false,
+  "finished_at": "2026-12-19 10:56:44"
+}

@@ -16,6 +16,12 @@ __pycache__/
 *.tiff
 backend/storage/
 backend/*.db
+*.db
+*.sqlite3
+
+# Course documents and the report draft stay out of the repo
+/*.pdf
+/*.docx
 
 # Runs: keep only small text artefacts (configs, histories, metrics)
 runs/**/checkpoints/

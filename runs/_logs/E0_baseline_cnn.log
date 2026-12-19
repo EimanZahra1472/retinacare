@@ -1,0 +1,21 @@
+[E0_baseline_cnn] ep 00 full lr 1.0e-03 train 0.1556 val 0.0912 PR-AUC 0.0434 (39 labels) * 5.3s
+[E0_baseline_cnn] ep 01 full lr 1.0e-03 train 0.0861 val 0.0885 PR-AUC 0.0510 (39 labels) * 6.6s
+[E0_baseline_cnn] ep 02 full lr 1.0e-03 train 0.0849 val 0.0873 PR-AUC 0.0582 (39 labels) * 4.5s
+[E0_baseline_cnn] ep 03 full lr 1.0e-03 train 0.0839 val 0.0873 PR-AUC 0.0616 (39 labels) * 4.6s
+[E0_baseline_cnn] ep 04 full lr 1.0e-03 train 0.0832 val 0.0867 PR-AUC 0.0624 (39 labels) * 6.7s
+[E0_baseline_cnn] ep 05 full lr 1.0e-03 train 0.0826 val 0.0869 PR-AUC 0.0642 (39 labels) * 4.6s
+[E0_baseline_cnn] ep 06 full lr 1.0e-03 train 0.0813 val 0.0854 PR-AUC 0.0686 (39 labels) * 4.5s
+[E0_baseline_cnn] ep 07 full lr 1.0e-03 train 0.0809 val 0.0866 PR-AUC 0.0729 (39 labels) * 6.6s
+[E0_baseline_cnn] ep 08 full lr 1.0e-03 train 0.0807 val 0.0833 PR-AUC 0.0714 (39 labels)  4.5s
+[E0_baseline_cnn] ep 09 full lr 1.0e-03 train 0.0799 val 0.0833 PR-AUC 0.0788 (39 labels) * 4.5s
+[E0_baseline_cnn] ep 10 full lr 1.0e-03 train 0.0794 val 0.0837 PR-AUC 0.0785 (39 labels)  6.6s
+[E0_baseline_cnn] ep 11 full lr 1.0e-03 train 0.0796 val 0.0831 PR-AUC 0.0817 (39 labels) * 4.5s
+[E0_baseline_cnn] ep 12 full lr 1.0e-03 train 0.0786 val 0.0831 PR-AUC 0.0796 (39 labels)  4.5s
+[E0_baseline_cnn] ep 13 full lr 1.0e-03 train 0.0782 val 0.0833 PR-AUC 0.0812 (39 labels)  6.7s
+[E0_baseline_cnn] ep 14 full lr 1.0e-03 train 0.0787 val 0.0834 PR-AUC 0.0830 (39 labels) * 4.5s
+[E0_baseline_cnn] ep 15 full lr 1.0e-03 train 0.0776 val 0.0828 PR-AUC 0.0843 (39 labels) * 4.5s
+[E0_baseline_cnn] ep 16 full lr 1.0e-03 train 0.0780 val 0.0831 PR-AUC 0.0840 (39 labels)  6.6s
+[E0_baseline_cnn] ep 17 full lr 1.0e-03 train 0.0780 val 0.0828 PR-AUC 0.0853 (39 labels) * 4.5s
+[E0_baseline_cnn] ep 18 full lr 1.0e-03 train 0.0774 val 0.0827 PR-AUC 0.0834 (39 labels)  4.5s
+[E0_baseline_cnn] ep 19 full lr 1.0e-03 train 0.0768 val 0.0826 PR-AUC 0.0840 (39 labels)  6.6s
+[E0_baseline_cnn] done. best val macro PR-AUC 0.0853 at epoch 17
