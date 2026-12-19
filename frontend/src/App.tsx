@@ -120,7 +120,7 @@ export default function App() {
               <Route path="/explain/:id" element={<Explain status={status} />} />
               <Route path="/performance" element={<Performance />} />
               <Route path="/learn" element={<Legacy><Learn /></Legacy>} />
-              <Route path="/history" element={<Legacy><History /></Legacy>} />
+              <Route path="/history" element={<History status={status} />} />
             </Routes>
           </main>
         </div>

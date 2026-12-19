@@ -130,7 +130,17 @@ def analysis_report(aid: str):
     if a is None:
         raise HTTPException(404, detail="Analysis not found.")
     img = report.png_of(_model().model_input_image(data)) if data else None
-    return report.render(a, asdict(_model().status), img)
+    # Grad-CAM (full overlay, nothing hidden) for the top label, only if the served model made this analysis
+    cam = None
+    m = _model()
+    if data and m.status.available and a["run_id"] == m.status.run_id:
+        res = sorted(a["results"], key=lambda r: -r["score"])
+        top = next((r for r in res if r["above_threshold"]), res[0])
+        try:
+            cam = (top["code"], m.gradcam_png(data, top["code"])[0])
+        except Exception:   # the report must still print without the map
+            cam = None
+    return report.render(a, asdict(m.status), img, cam)
 
 
 @app.get("/api/dataset")
