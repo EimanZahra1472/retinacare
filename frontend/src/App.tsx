@@ -45,8 +45,8 @@ function ModelPill({ status, error }: { status: ModelStatus | null; error: strin
   const dot = error ? "bg-red-600" : status?.available ? "bg-emerald-600" : "bg-slate-400";
   return (
     <div className="flex items-center gap-2 rounded-md border border-slate-200 px-3 py-2 text-xs text-slate-600">
-      <span className={`h-2 w-2 shrink-0 rounded-full ${dot}`} aria-hidden="true" />
-      <span className="truncate">{text}</span>
+      <span className={`h-2 w-2 shrink-0 self-start mt-1 rounded-full ${dot}`} aria-hidden="true" />
+      <span className="leading-4">{text}</span>
     </div>
   );
 }

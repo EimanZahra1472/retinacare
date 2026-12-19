@@ -3,7 +3,7 @@ import { Card, ErrorState, figureTitle, fmt, Loading, NotRunYet, PageHeader, run
 import { useApi } from "../useApi";
 
 const VAL_COLS: [string, string][] = [
-  ["val_macro_pr_auc_all", "Macro PR-AUC"], ["val_macro_pr_auc_supported", "Macro PR-AUC, labels with 5+"],
+  ["val_macro_pr_auc_all", "Macro PR-AUC, labels with 1+"], ["val_macro_pr_auc_supported", "Macro PR-AUC, labels with 5+"],
   ["val_macro_roc_auc_supported", "Macro ROC-AUC, 5+"], ["val_macro_f1_supported", "Macro F1, 5+"],
   ["val_micro_f1", "Micro F1"], ["val_sample_f1", "Sample F1"], ["val_hamming_loss", "Hamming loss"],
   ["val_hamming_all_negative_reference", "Hamming loss if nothing predicted"], ["val_exact_match", "Exact match"],
@@ -19,8 +19,8 @@ const EXPERIMENTS = [
   ["E0", "Baseline CNN from the course brief: three convolution blocks, trained from scratch"],
   ["E1", "DenseNet121 pretrained on ImageNet"],
   ["E2", "E1 with mild image augmentation"],
-  ["E3", "Better of E1/E2 with a class-weighted loss"],
-  ["E4", "Better of E1/E2 with focal loss"],
+  ["E3", "E2 with a class-weighted loss (augmentation chosen on validation results)"],
+  ["E4", "E2 with focal loss"],
 ];
 
 function Figures({ paths }: { paths: string[] }) {
