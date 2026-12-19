@@ -64,11 +64,12 @@ checkpoints), `backend/` (FastAPI), `frontend/` (React+Vite+TS+Tailwind), `docs/
       analysis, Grad-CAM figures (43 tests). Report notes + contribution template drafted.
 - [x] Colab session 1 (E0, E1, E2) imported, commit 712b7d7; evaluate_val done (results/val, results/thresholds)
 - [x] Augmentation decision (val only): E2's augmentation for E3/E4 (docs/decisions.md); code zip ee288d7
-- [ ] E3, E4 on Colab: waiting for user
-- [ ] Freeze choices + thresholds → evaluate_test.py → error analysis, Grad-CAM figures
+- [x] E3, E4 imported (commit ee288d7); evaluate_val on E0–E4
+- [x] Frozen (commit 1b704e9): final E3_densenet_weighted_bce, baseline E0, references E1/E2/E4; thresholds committed
+- [ ] evaluate_test.py: ONLY when the user says so → error analysis, Grad-CAM figures
 - [x] Backend (FastAPI) + frontend (React), all six modules; 6 sourced Learning Center articles.
       Served model: RETINACARE_RUN or configs/frozen.yaml final_run_id, needs best.pt + matching
       results/thresholds/<id>.json; smoke only with RETINACARE_ALLOW_SMOKE=1 (red banner).
-- [x] App serves E2 as "interim model": RETINACARE_RUN=E2_densenet_aug_bce (interim = real run, not frozen final)
+- [x] App serves the frozen final model E3 by default (no env var); RETINACARE_RUN=<id> serves another run as "interim"
 - [ ] demo_script
 - [ ] Docs: README, report_material, demo_script, AI_USAGE, viva_guide (last)

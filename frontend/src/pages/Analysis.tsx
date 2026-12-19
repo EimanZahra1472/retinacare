@@ -3,7 +3,7 @@ import { useNavigate, useSearchParams } from "react-router-dom";
 import { Analysis as AnalysisT, api, ApiError, imageUrl, ModelStatus, reportUrl } from "../api";
 import Icon from "../components/Icon";
 import ScoreBars from "../components/ScoreBars";
-import { Card, Disclaimer, InterimNote, ErrorState, Loading, NotAvailable, PageHeader, runName } from "../components/ui";
+import { Card, Disclaimer, ModelNote, ErrorState, Loading, NotAvailable, PageHeader, runName } from "../components/ui";
 
 const ACCEPT = "image/jpeg,image/png,image/tiff,image/bmp,image/webp";
 
@@ -42,7 +42,7 @@ export default function Analysis({ status }: { status: ModelStatus | null }) {
       <PageHeader title="Retinal Image Analysis"
         intro="Upload a colour fundus photograph. The model gives each of the 45 labels its own score between 0 and 1, and marks the labels whose score reaches that label's threshold." />
       <Disclaimer />
-      {!status ? <Loading lines={1} /> : !available ? <NotAvailable detail={status.reason} /> : <InterimNote status={status} />}
+      {!status ? <Loading lines={1} /> : !available ? <NotAvailable detail={status.reason} /> : <ModelNote status={status} />}
 
       {!openId && (
         <Card title="Upload an image">

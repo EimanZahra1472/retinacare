@@ -85,13 +85,20 @@ export function SmokeBanner({ status }: { status: ModelStatus | null }) {
   );
 }
 
-/** A real trained model, served before the final model is fixed. Calm note, not an alarm. */
-export function InterimNote({ status }: { status: ModelStatus | null }) {
-  if (!status?.available || !status.interim) return null;
+/** Which trained model is serving, with its saved scores and the split they come from. */
+export function ModelNote({ status }: { status: ModelStatus | null }) {
+  if (!status?.available || status.smoke) return null;
+  const v = status.val_scores, t = status.test_scores;
+  const tag = status.is_frozen_final ? "Final model" : "Interim model";
   return (
-    <div className="flex items-start gap-2.5 rounded-lg border border-accent-200 bg-accent-50 px-4 py-3 text-sm text-slate-700">
-      <span className="mt-0.5 shrink-0 rounded bg-accent-700 px-1.5 py-0.5 text-[11px] font-semibold uppercase tracking-wide text-white">Interim model</span>
-      <p>{runName(status.run_id)}. Chosen on validation results while the last experiments run; the final model may differ and its scores may change.</p>
+    <div className="flex flex-col gap-2 rounded-lg border border-accent-200 bg-accent-50 px-4 py-3 text-sm text-slate-700 sm:flex-row sm:items-start sm:gap-3">
+      <span className="w-fit shrink-0 rounded bg-accent-700 px-1.5 py-0.5 text-[11px] font-semibold uppercase tracking-wide text-white">{tag}</span>
+      <div className="space-y-0.5">
+        <p className="font-medium text-slate-900">{runName(status.run_id)}</p>
+        {status.interim && <p>Chosen on validation results before the final model was fixed; the final model may differ.</p>}
+        {v && <p><span className="font-medium">Validation split:</span> macro PR-AUC {fmt(v.macro_pr_auc)} ({v.n_labels} labels), sample F1 {fmt(v.sample_f1)}. Optimistic, because these images also chose the model and its thresholds.</p>}
+        <p><span className="font-medium">Test split:</span> {t ? <>macro PR-AUC {fmt(t.macro_pr_auc_supported)} ({t.n_labels} labels with 5+ cases), sample F1 {fmt(t.sample_f1)}.</> : "not run yet."}</p>
+      </div>
     </div>
   );
 }

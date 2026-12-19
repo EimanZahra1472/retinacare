@@ -22,7 +22,7 @@ function ModelBox({ status, offline }: { status: ModelStatus | null; offline: bo
   return (
     <div className="space-y-3 text-sm">
       <div>
-        {status.interim && <p className="text-xs font-semibold uppercase tracking-wide text-accent-700">Interim model</p>}
+        {(status.interim || status.is_frozen_final) && <p className="text-xs font-semibold uppercase tracking-wide text-accent-700">{status.is_frozen_final ? "Final model" : "Interim model"}</p>}
         <p className="text-base font-semibold text-slate-900">{runName(status.run_id)}</p>
       </div>
       <dl className="grid grid-cols-[auto_1fr] gap-x-4 gap-y-1.5">

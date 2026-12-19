@@ -1,7 +1,7 @@
 import { useEffect, useState } from "react";
 import { Link, useParams, useSearchParams } from "react-router-dom";
 import { api, gradcamUrl, imageUrl, ModelStatus } from "../api";
-import { Card, Disclaimer, InterimNote, ErrorState, Loading, NotAvailable, PageHeader, runName, Skeleton } from "../components/ui";
+import { Card, Disclaimer, ModelNote, ErrorState, Loading, NotAvailable, PageHeader, runName, Skeleton } from "../components/ui";
 import { useApi } from "../useApi";
 
 export default function Explain({ status }: { status: ModelStatus | null }) {
@@ -42,7 +42,7 @@ export default function Explain({ status }: { status: ModelStatus | null }) {
         intro="Grad-CAM highlights the image regions that raised the model's score for one chosen label." />
       <Disclaimer />
       {status && !status.available && <NotAvailable detail={status.reason} />}
-      <InterimNote status={status} />
+      <ModelNote status={status} />
 
       {!id && (
         <Card title="Choose an analysis">
