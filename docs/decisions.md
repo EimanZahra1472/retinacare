@@ -26,6 +26,9 @@ train/val only; test is used once, after the "Frozen" section is complete and co
 | "Supported" macro minimum | ≥5 positives in the evaluated split | fixed now, before any test result exists |
 | Bootstrap | 1000 resamples of test images, percentile 95% CI, paired for differences | brief §6 |
 
+| P10 image-level metrics | sample F1 (image with no true and no predicted label = 1; also reported over labelled images only), Hamming loss always next to the all-negative reference on the same images, exact match; groups 0 / 1 / 2+ true labels; count confusion (0,1,2,3+); all/some/none for 2+ label images; true vs predicted co-occurrence | P10 asks for evidence of multi-label handling; conventions fixed in `evaluation/multilabel.py` before any result |
+| Test evaluation set | E0 and the final model (+ any run listed in `configs/frozen.yaml` → `other_run_ids` before the test run) | baseline comparison required by the course document |
+
 ## Augmentation for E3/E4 (pending E1 vs E2 val results)
 not decided yet
 

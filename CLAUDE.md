@@ -34,10 +34,18 @@ Skipped: E5 and extra seeds (list as "not done" in the report). Viva guide writt
 .venv\Scripts\python scripts\eda.py --data-root data\fundus --out results\eda --check-images
 .venv\Scripts\python scripts\train.py --config configs\smoke.yaml --data-root data\fundus --runs-root runs\smoke --max-train-samples 32 --max-val-samples 32 --num-workers 0
 .venv\Scripts\python scripts\make_colab_notebook.py     # regenerate notebooks/colab_train.ipynb
+.venv\Scripts\python scripts\make_code_zip.py           # dist/retinacare_code_<commit>.zip -> Drive MyDrive/retinacare/code/
+.venv\Scripts\python scripts\import_runs.py <results zip>
+.venv\Scripts\python scripts\evaluate_val.py --data-root dataundus   # thresholds + val metrics + P10 analysis
+.venv\Scripts\python scripts\error_analysis.py --run <id> --split val
+.venv\Scripts\python scripts\gradcam_figures.py --run <id> --data-root dataundus --compare E0_baseline_cnn
+.venv\Scripts\python scripts\evaluate_test.py --data-root dataundus  # ONCE, after configs/frozen.yaml is committed
 ```
 Data: `data/raw/fundus.zip` (md5 e3ef6be180ec9583889d7ad8823e6eee, Zenodo record 7884735)
 extracted to `data/fundus/` (images.hdf5 skipped). Training runs on Colab (free T4) via
-`notebooks/colab_train.ipynb`; results come back as a zip, unzipped into `runs/`.
+`notebooks/colab_train.ipynb`. No GitHub: code goes to Colab as a zip (`make_code_zip.py`, committed
+files only, carries the commit hash); results come back as a zip (`import_runs.py`).
+`.gitignore` uses `/data/` (root only): an unanchored `data/` once hid `src/retinacare/data/`.
 
 ## Layout
 `src/retinacare/{data,models,losses,training,evaluation,explain}`, `scripts/`, `configs/`,
@@ -48,7 +56,10 @@ checkpoints), `backend/` (FastAPI), `frontend/` (React+Vite+TS+Tailwind), `docs/
 - [x] Phase 1: repo, venv (torch 2.6.0+cpu), dataset downloaded + verified, EDA (results/eda)
 - [x] Phase 2 code: dataset, preprocessing, models, losses, metrics, thresholds, bootstrap,
       trainer (AMP, resume), Grad-CAM, tests (26 passing), Colab notebook
-- [ ] GitHub private repo + Colab session 1 (E0, E1, E2): waiting for user
+- [x] Course document checked (baseline matches); zip-based Colab workflow (tested locally)
+- [x] Evaluation code: P10 image-level analysis, evaluate_val, guarded evaluate_test, error
+      analysis, Grad-CAM figures (43 tests). Report notes + contribution template drafted.
+- [ ] Colab session 1 (E0, E1, E2): waiting for user
 - [ ] Augmentation decision (val only) → E3, E4 on Colab
 - [ ] Freeze choices + thresholds → evaluate_test.py → error analysis, Grad-CAM figures
 - [ ] Backend, frontend (build during Colab training; "not available yet" until a model exists)

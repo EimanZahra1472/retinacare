@@ -17,6 +17,9 @@ did, so authorship is clear. It is updated as work continues.
 | 2026-12-19 | Colab (zip workflow) | Replaced the GitHub-token notebook cells with a zip workflow: `scripts/make_code_zip.py` (packs committed code + commit hash), notebook unpacks the newest zip from Drive, `scripts/import_runs.py` (safe import of the results zip). |
 | 2026-12-19 | Evaluation code | Wrote the P10 image-level multi-label analysis (`evaluation/multilabel.py`: sample F1, Hamming loss with all-negative reference, exact match, groups by number of true labels, count confusion, all/some/none recovery, co-occurrence), `scripts/evaluate_val.py`, the guarded one-shot `scripts/evaluate_test.py`, `scripts/error_analysis.py`, `scripts/gradcam_figures.py`, plots, and tests (incl. an end-to-end test on a synthetic dataset). Checked them on the smoke run only (smoke numbers are not results). |
 
+| 2026-12-19 | Bug fix | Found that `src/retinacare/data/` had never been committed (an unanchored `data/` rule in `.gitignore`); fixed the rule and added `tests/test_packaging.py`. |
+| 2026-12-19 | Writing (notes) | Drafted `docs/report_material.md` (notes in the course document's 10-part structure, with a justification for each technical choice; results sections say "not run yet") and the empty template `docs/contribution_statement.md`. |
+
 ## What the students did
 Written by Eiman and Fatima themselves, not by the assistant. To be completed by the students:
 decisions approved, Colab runs executed, results reviewed, report written in their own words.
