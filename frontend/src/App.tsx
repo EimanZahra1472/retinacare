@@ -41,7 +41,7 @@ function NavList({ onNavigate }: { onNavigate?: () => void }) {
 
 function ModelPill({ status, error }: { status: ModelStatus | null; error: string | null }) {
   const text = error ? "Server not reachable" : !status ? "Checking model…"
-    : status.available ? runName(status.run_id) : "Model not available yet";
+    : status.available ? `${status.interim ? "Interim model: " : ""}${runName(status.run_id)}` : "Model not available yet";
   const dot = error ? "bg-red-600" : status?.available ? "bg-emerald-600" : "bg-slate-400";
   return (
     <div className="flex items-center gap-2 rounded-md border border-slate-200 px-3 py-2 text-xs text-slate-600">

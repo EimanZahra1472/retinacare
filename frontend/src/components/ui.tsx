@@ -85,6 +85,17 @@ export function SmokeBanner({ status }: { status: ModelStatus | null }) {
   );
 }
 
+/** A real trained model, served before the final model is fixed. Calm note, not an alarm. */
+export function InterimNote({ status }: { status: ModelStatus | null }) {
+  if (!status?.available || !status.interim) return null;
+  return (
+    <div className="flex items-start gap-2.5 rounded-lg border border-accent-200 bg-accent-50 px-4 py-3 text-sm text-slate-700">
+      <span className="mt-0.5 shrink-0 rounded bg-accent-700 px-1.5 py-0.5 text-[11px] font-semibold uppercase tracking-wide text-white">Interim model</span>
+      <p>{runName(status.run_id)}. Chosen on validation results while the last experiments run; the final model may differ and its scores may change.</p>
+    </div>
+  );
+}
+
 export function Stat({ value, label }: { value: ReactNode; label: string }) {
   return (
     <div>

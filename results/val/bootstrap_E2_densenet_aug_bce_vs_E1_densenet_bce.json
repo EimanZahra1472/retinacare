@@ -1,0 +1,106 @@
+{
+  "n_boot": 1000,
+  "seed": 0,
+  "models": {
+    "E1_densenet_bce": {
+      "macro_pr_auc_all": {
+        "low": 0.33996814931245917,
+        "high": 0.4259634137204551,
+        "n_valid": 1000
+      },
+      "macro_pr_auc_supported": {
+        "low": 0.48026090406759336,
+        "high": 0.6279769176902504,
+        "n_valid": 1000
+      },
+      "macro_f1_supported": {
+        "low": 0.46932342242536346,
+        "high": 0.6122237929472195,
+        "n_valid": 1000
+      },
+      "micro_f1": {
+        "low": 0.5694347366701695,
+        "high": 0.6269230769230769,
+        "n_valid": 1000
+      },
+      "sample_f1": {
+        "low": 0.5914597284226191,
+        "high": 0.6519941406249999,
+        "n_valid": 1000
+      },
+      "exact_match": {
+        "low": 0.39683593749999996,
+        "high": 0.46875,
+        "n_valid": 1000
+      }
+    },
+    "E2_densenet_aug_bce": {
+      "macro_pr_auc_all": {
+        "low": 0.3673152397191225,
+        "high": 0.4631652304791323,
+        "n_valid": 1000
+      },
+      "macro_pr_auc_supported": {
+        "low": 0.5158116666938855,
+        "high": 0.6633981215017057,
+        "n_valid": 1000
+      },
+      "macro_f1_supported": {
+        "low": 0.5039367558439697,
+        "high": 0.6482402957346814,
+        "n_valid": 1000
+      },
+      "micro_f1": {
+        "low": 0.6117448941391361,
+        "high": 0.6703924472124448,
+        "n_valid": 1000
+      },
+      "sample_f1": {
+        "low": 0.639413318452381,
+        "high": 0.6984979538690476,
+        "n_valid": 1000
+      },
+      "exact_match": {
+        "low": 0.4734375,
+        "high": 0.5484375,
+        "n_valid": 1000
+      }
+    }
+  },
+  "differences": {
+    "E2_densenet_aug_bce - E1_densenet_bce": {
+      "macro_pr_auc_all": {
+        "low": -0.005902896671770763,
+        "high": 0.06958767233385929,
+        "n_valid": 1000
+      },
+      "macro_pr_auc_supported": {
+        "low": 0.0014038944479683793,
+        "high": 0.07080004208727832,
+        "n_valid": 1000
+      },
+      "macro_f1_supported": {
+        "low": 0.0006702580891102181,
+        "high": 0.0807270723584858,
+        "n_valid": 1000
+      },
+      "micro_f1": {
+        "low": 0.019235842448560105,
+        "high": 0.06572955669826562,
+        "n_valid": 1000
+      },
+      "sample_f1": {
+        "low": 0.023092075892857104,
+        "high": 0.0734043898809523,
+        "n_valid": 1000
+      },
+      "exact_match": {
+        "low": 0.04843750000000002,
+        "high": 0.11093750000000002,
+        "n_valid": 1000
+      }
+    }
+  },
+  "split": "val",
+  "note": "Validation split; also used for epoch and threshold choice, so optimistic."
+}

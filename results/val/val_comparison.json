@@ -1,0 +1,57 @@
+{
+  "note": "VALIDATION split. Optimistic: best epoch chosen on val; thresholds tuned on these same val images. For development decisions only, not a final result.",
+  "min_support": 5,
+  "runs": [
+    {
+      "run_id": "E0_baseline_cnn",
+      "best_epoch": 17,
+      "epochs_run": 20,
+      "val_macro_pr_auc_all": 0.08534329009668765,
+      "n_labels_all": 39,
+      "val_macro_pr_auc_supported": 0.15020237127225888,
+      "n_labels_supported": 21,
+      "val_macro_roc_auc_supported": 0.7135574351013102,
+      "val_macro_f1_supported": 0.20126103447907925,
+      "val_micro_f1": 0.20978593272171253,
+      "val_sample_f1": 0.239382920168282,
+      "val_sample_f1_labelled": 0.2672036934934792,
+      "val_hamming_loss": 0.08972222222222222,
+      "val_hamming_all_negative_reference": 0.0240625,
+      "val_exact_match": 0.0640625
+    },
+    {
+      "run_id": "E1_densenet_bce",
+      "best_epoch": 11,
+      "epochs_run": 18,
+      "val_macro_pr_auc_all": 0.33684785600772027,
+      "n_labels_all": 39,
+      "val_macro_pr_auc_supported": 0.5433431452359667,
+      "n_labels_supported": 21,
+      "val_macro_roc_auc_supported": 0.9133602766779503,
+      "val_macro_f1_supported": 0.5610550224879582,
+      "val_micro_f1": 0.5977443609022557,
+      "val_sample_f1": 0.6207142857142858,
+      "val_sample_f1_labelled": 0.6131564088085827,
+      "val_hamming_loss": 0.022291666666666668,
+      "val_hamming_all_negative_reference": 0.0240625,
+      "val_exact_match": 0.4328125
+    },
+    {
+      "run_id": "E2_densenet_aug_bce",
+      "best_epoch": 18,
+      "epochs_run": 25,
+      "val_macro_pr_auc_all": 0.3698217688669469,
+      "n_labels_all": 39,
+      "val_macro_pr_auc_supported": 0.5733985912562476,
+      "n_labels_supported": 21,
+      "val_macro_roc_auc_supported": 0.9335342751361385,
+      "val_macro_f1_supported": 0.5894463199890081,
+      "val_micro_f1": 0.6401137980085349,
+      "val_sample_f1": 0.6686979166666667,
+      "val_sample_f1_labelled": 0.6204874835309617,
+      "val_hamming_loss": 0.017569444444444443,
+      "val_hamming_all_negative_reference": 0.0240625,
+      "val_exact_match": 0.5109375
+    }
+  ]
+}

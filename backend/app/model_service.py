@@ -49,6 +49,7 @@ class ModelStatus:
     trained_at: str | None = None        # status.json "finished_at" of the training run
     val_scores: dict | None = None       # from results/val/val_comparison.json (validation split)
     test_scores: dict | None = None      # from results/test/test_metrics.json (test split), if evaluated
+    interim: bool = False                # a real trained model served before the final choice is frozen
 
 
 class ModelService:
@@ -112,7 +113,7 @@ class ModelService:
             f"otherwise one shared threshold ({th['shared_threshold']:.2f})",
             [{"code": c, "name": full_name(c), "threshold": float(t), "val_support": int(r["val_support"]),
               "threshold_kind": r["kind"]} for c, t, r in zip(self.codes, self.thresholds, rows)],
-            trained_at, *self._saved_scores(run_id),
+            trained_at, *self._saved_scores(run_id), interim=not is_final and not smoke,
         )
 
     def _saved_scores(self, run_id: str) -> tuple[dict | None, dict | None]:

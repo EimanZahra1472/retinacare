@@ -1,0 +1,331 @@
+{
+  "source": "validation split only",
+  "min_val_positives": 5,
+  "grid": [
+    0.01,
+    0.99,
+    0.01
+  ],
+  "shared_threshold": 0.01,
+  "shared_threshold_val_micro_f1": 0.008968609865470852,
+  "labels": [
+    {
+      "index": 0,
+      "label": "DR",
+      "val_support": 132,
+      "threshold": 0.14,
+      "kind": "per_label"
+    },
+    {
+      "index": 1,
+      "label": "ARMD",
+      "val_support": 38,
+      "threshold": 0.04,
+      "kind": "per_label"
+    },
+    {
+      "index": 2,
+      "label": "MH",
+      "val_support": 102,
+      "threshold": 0.15,
+      "kind": "per_label"
+    },
+    {
+      "index": 3,
+      "label": "DN",
+      "val_support": 46,
+      "threshold": 0.09,
+      "kind": "per_label"
+    },
+    {
+      "index": 4,
+      "label": "MYA",
+      "val_support": 34,
+      "threshold": 0.19,
+      "kind": "per_label"
+    },
+    {
+      "index": 5,
+      "label": "BRVO",
+      "val_support": 23,
+      "threshold": 0.09,
+      "kind": "per_label"
+    },
+    {
+      "index": 6,
+      "label": "TSLN",
+      "val_support": 65,
+      "threshold": 0.1,
+      "kind": "per_label"
+    },
+    {
+      "index": 7,
+      "label": "ERM",
+      "val_support": 7,
+      "threshold": 0.01,
+      "kind": "per_label"
+    },
+    {
+      "index": 8,
+      "label": "LS",
+      "val_support": 17,
+      "threshold": 0.07,
+      "kind": "per_label"
+    },
+    {
+      "index": 9,
+      "label": "MS",
+      "val_support": 5,
+      "threshold": 0.01,
+      "kind": "per_label"
+    },
+    {
+      "index": 10,
+      "label": "CSR",
+      "val_support": 11,
+      "threshold": 0.1,
+      "kind": "per_label"
+    },
+    {
+      "index": 11,
+      "label": "ODC",
+      "val_support": 72,
+      "threshold": 0.15,
+      "kind": "per_label"
+    },
+    {
+      "index": 12,
+      "label": "CRVO",
+      "val_support": 8,
+      "threshold": 0.02,
+      "kind": "per_label"
+    },
+    {
+      "index": 13,
+      "label": "TV",
+      "val_support": 2,
+      "threshold": 0.01,
+      "kind": "shared"
+    },
+    {
+      "index": 14,
+      "label": "AH",
+      "val_support": 4,
+      "threshold": 0.01,
+      "kind": "shared"
+    },
+    {
+      "index": 15,
+      "label": "ODP",
+      "val_support": 26,
+      "threshold": 0.03,
+      "kind": "per_label"
+    },
+    {
+      "index": 16,
+      "label": "ODE",
+      "val_support": 21,
+      "threshold": 0.08,
+      "kind": "per_label"
+    },
+    {
+      "index": 17,
+      "label": "ST",
+      "val_support": 4,
+      "threshold": 0.01,
+      "kind": "shared"
+    },
+    {
+      "index": 18,
+      "label": "AION",
+      "val_support": 5,
+      "threshold": 0.01,
+      "kind": "per_label"
+    },
+    {
+      "index": 19,
+      "label": "PT",
+      "val_support": 2,
+      "threshold": 0.01,
+      "kind": "shared"
+    },
+    {
+      "index": 20,
+      "label": "RT",
+      "val_support": 6,
+      "threshold": 0.13,
+      "kind": "per_label"
+    },
+    {
+      "index": 21,
+      "label": "RS",
+      "val_support": 14,
+      "threshold": 0.07,
+      "kind": "per_label"
+    },
+    {
+      "index": 22,
+      "label": "CRS",
+      "val_support": 11,
+      "threshold": 0.02,
+      "kind": "per_label"
+    },
+    {
+      "index": 23,
+      "label": "EDN",
+      "val_support": 5,
+      "threshold": 0.01,
+      "kind": "per_label"
+    },
+    {
+      "index": 24,
+      "label": "RPEC",
+      "val_support": 6,
+      "threshold": 0.03,
+      "kind": "per_label"
+    },
+    {
+      "index": 25,
+      "label": "MHL",
+      "val_support": 3,
+      "threshold": 0.01,
+      "kind": "shared"
+    },
+    {
+      "index": 26,
+      "label": "RP",
+      "val_support": 2,
+      "threshold": 0.01,
+      "kind": "shared"
+    },
+    {
+      "index": 27,
+      "label": "CWS",
+      "val_support": 3,
+      "threshold": 0.01,
+      "kind": "shared"
+    },
+    {
+      "index": 28,
+      "label": "CB",
+      "val_support": 0,
+      "threshold": 0.01,
+      "kind": "shared"
+    },
+    {
+      "index": 29,
+      "label": "ODPM",
+      "val_support": 2,
+      "threshold": 0.01,
+      "kind": "shared"
+    },
+    {
+      "index": 30,
+      "label": "PRH",
+      "val_support": 1,
+      "threshold": 0.01,
+      "kind": "shared"
+    },
+    {
+      "index": 31,
+      "label": "MNF",
+      "val_support": 0,
+      "threshold": 0.01,
+      "kind": "shared"
+    },
+    {
+      "index": 32,
+      "label": "HR",
+      "val_support": 0,
+      "threshold": 0.01,
+      "kind": "shared"
+    },
+    {
+      "index": 33,
+      "label": "CRAO",
+      "val_support": 2,
+      "threshold": 0.01,
+      "kind": "shared"
+    },
+    {
+      "index": 34,
+      "label": "TD",
+      "val_support": 2,
+      "threshold": 0.01,
+      "kind": "shared"
+    },
+    {
+      "index": 35,
+      "label": "CME",
+      "val_support": 1,
+      "threshold": 0.01,
+      "kind": "shared"
+    },
+    {
+      "index": 36,
+      "label": "PTCR",
+      "val_support": 1,
+      "threshold": 0.01,
+      "kind": "shared"
+    },
+    {
+      "index": 37,
+      "label": "CF",
+      "val_support": 2,
+      "threshold": 0.01,
+      "kind": "shared"
+    },
+    {
+      "index": 38,
+      "label": "VH",
+      "val_support": 2,
+      "threshold": 0.01,
+      "kind": "shared"
+    },
+    {
+      "index": 39,
+      "label": "MCA",
+      "val_support": 0,
+      "threshold": 0.01,
+      "kind": "shared"
+    },
+    {
+      "index": 40,
+      "label": "VS",
+      "val_support": 3,
+      "threshold": 0.01,
+      "kind": "shared"
+    },
+    {
+      "index": 41,
+      "label": "BRAO",
+      "val_support": 2,
+      "threshold": 0.01,
+      "kind": "shared"
+    },
+    {
+      "index": 42,
+      "label": "PLQ",
+      "val_support": 1,
+      "threshold": 0.01,
+      "kind": "shared"
+    },
+    {
+      "index": 43,
+      "label": "HPED",
+      "val_support": 0,
+      "threshold": 0.01,
+      "kind": "shared"
+    },
+    {
+      "index": 44,
+      "label": "CL",
+      "val_support": 0,
+      "threshold": 0.01,
+      "kind": "shared"
+    }
+  ],
+  "run_id": "E0_baseline_cnn",
+  "best_epoch": 17,
+  "checkpoint_sha256": "531596ec9cc9753aa82cbbef38c2395a176b7aec292c8ba5956cc33474a14d4e"
+}

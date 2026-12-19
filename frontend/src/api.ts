@@ -7,7 +7,7 @@ export interface ModelStatus {
   available: boolean; reason: string; run_id: string | null; source: string | null;
   is_frozen_final: boolean; smoke: boolean; architecture: string | null; best_epoch: number | null;
   val_macro_pr_auc: number | null; threshold_rule: string | null; labels: LabelInfo[];
-  trained_at: string | null;
+  trained_at: string | null; interim: boolean;
   val_scores: { macro_pr_auc: number; n_labels: number; macro_f1_supported: number; sample_f1: number } | null;
   test_scores: { macro_pr_auc_supported: number; n_labels: number; macro_f1_supported: number; sample_f1: number } | null;
 }

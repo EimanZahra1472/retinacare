@@ -43,8 +43,16 @@ from code commit 712b7d7, clean tree, seed 42, one seed each):
 | E2_densenet_aug_bce | E1 + augmentation | 18 / 25 (early stop) | 0.3698 |
 
 The macro PR-AUC used for model selection averages over the labels with at least one validation
-positive (39 of 45). E2 is higher than E1 by 0.033 on one seed; a paired bootstrap on val
-(`scripts/evaluate_val.py`) gives the uncertainty. The test split was not used.
+positive (39 of 45). E2 is higher than E1 by 0.033 on one seed. The test split was not used.
+
+Uncertainty (added after the decision, same validation images; `scripts/bootstrap_val.py`, 1000 paired
+resamples, seed 0, file `results/val/bootstrap_E2_densenet_aug_bce_vs_E1_densenet_bce.json`), E2 minus E1:
+macro PR-AUC over labels with a val positive 95% CI [-0.006, +0.070] (includes 0); over labels with 5+
+val positives [+0.001, +0.071]; sample F1 [+0.023, +0.073]; exact match [+0.048, +0.111]. So the
+selection metric alone does not separate E1 and E2 with confidence; the image-level metrics favour E2.
+These intervals are optimistic (val also chose the epoch and thresholds) and come from one seed.
+The decision rule (higher val macro PR-AUC) was fixed before the runs and is kept; the report must
+state that the augmentation gain is small and uncertain.
 
 ## Frozen before test evaluation
 not frozen yet

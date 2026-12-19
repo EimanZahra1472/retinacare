@@ -21,7 +21,10 @@ function ModelBox({ status, offline }: { status: ModelStatus | null; offline: bo
   const v = status.val_scores, t = status.test_scores;
   return (
     <div className="space-y-3 text-sm">
-      <p className="text-base font-semibold text-slate-900">{runName(status.run_id)}</p>
+      <div>
+        {status.interim && <p className="text-xs font-semibold uppercase tracking-wide text-accent-700">Interim model</p>}
+        <p className="text-base font-semibold text-slate-900">{runName(status.run_id)}</p>
+      </div>
       <dl className="grid grid-cols-[auto_1fr] gap-x-4 gap-y-1.5">
         {t && <>
           <dt className="text-slate-500">Test split</dt>
@@ -33,7 +36,7 @@ function ModelBox({ status, offline }: { status: ModelStatus | null; offline: bo
         {status.trained_at && <><dt className="text-slate-500">Trained</dt><dd>{status.trained_at.slice(0, 10)}</dd></>}
       </dl>
       {!t && <p className="text-xs text-slate-500">Validation scores were used to choose the model, so they are optimistic. Test scores appear after the final evaluation.</p>}
-      {!status.is_frozen_final && <p className="text-xs text-slate-500">Demonstration model, not yet the final choice.</p>}
+      {status.interim && <p className="text-xs text-slate-500">Used for the demo while the last experiments run; not yet the final choice.</p>}
     </div>
   );
 }

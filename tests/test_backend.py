@@ -73,6 +73,7 @@ def test_analyze_gradcam_report_history(env):
     with client() as c:
         st = c.get("/api/model").json()
         assert st["available"] and st["run_id"] == "E1_fake" and st["is_frozen_final"] is False
+        assert st["interim"] is True   # real run, not the frozen final model
         assert [l["code"] for l in st["labels"]] == CODES
         r = c.post("/api/analyze", files={"file": ("eye.png", png_bytes(), "image/png")})
         assert r.status_code == 200, r.text
@@ -88,6 +89,7 @@ def test_analyze_gradcam_report_history(env):
         assert c.get(f"/api/analyses/{a['id']}/gradcam/XYZ").status_code == 404
         rep = c.get(f"/api/analyses/{a['id']}/report").text
         assert "Academic and educational use only. Not a diagnosis." in rep and "E1_fake" in rep
+        assert "interim model" in rep
         hist = c.get("/api/analyses").json()
         assert len(hist) == 1 and hist[0]["id"] == a["id"]
         assert c.delete(f"/api/analyses/{a['id']}").status_code == 200
@@ -112,7 +114,7 @@ def test_smoke_run_refused_unless_allowed_and_then_flagged(env):
     mp.setenv("RETINACARE_ALLOW_SMOKE", "1")
     with client() as c:
         st = c.get("/api/model").json()
-        assert st["available"] and st["smoke"] is True
+        assert st["available"] and st["smoke"] is True and st["interim"] is False
         a = c.post("/api/analyze", files={"file": ("e.png", png_bytes(), "image/png")}).json()
         assert a["smoke"] is True
         assert "SMOKE-TEST MODEL" in c.get(f"/api/analyses/{a['id']}/report").text

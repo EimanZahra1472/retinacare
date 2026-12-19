@@ -28,7 +28,9 @@ def render(analysis: dict, model_status: dict, image_png: bytes | None) -> str:
     above_txt = ", ".join(f"{e(r['code'])} ({e(r['name'])})" for r in above) or "none"
     model_line = (f"{e(analysis['run_id'])}"
                   + (" (frozen final model)" if model_status.get("is_frozen_final")
-                     and model_status.get("run_id") == analysis["run_id"] else ""))
+                     and model_status.get("run_id") == analysis["run_id"]
+                     else "" if analysis.get("smoke")
+                     else " (interim model: chosen on validation results before the final model was fixed)"))
     return f"""<!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8"><title>RetinaCare report {e(analysis['id'])}</title>
 <style>
