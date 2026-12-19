@@ -118,7 +118,7 @@ export default function App() {
               <Route path="/analysis" element={<Analysis status={status} />} />
               <Route path="/explain" element={<Explain status={status} />} />
               <Route path="/explain/:id" element={<Explain status={status} />} />
-              <Route path="/performance" element={<Legacy><Performance /></Legacy>} />
+              <Route path="/performance" element={<Performance />} />
               <Route path="/learn" element={<Legacy><Learn /></Legacy>} />
               <Route path="/history" element={<Legacy><History /></Legacy>} />
             </Routes>
