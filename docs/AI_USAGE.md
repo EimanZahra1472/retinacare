@@ -27,11 +27,11 @@ did, so authorship is clear. It is updated as work continues.
 | 2026-12-19 | E3/E4 import + freeze | Imported E3/E4, checked numbers, commits and that E2–E4 differ only in the loss; ran the validation evaluation for E0–E4 and a val bootstrap of E3 vs E2; wrote the frozen choices the students decided (E3 final by the pre-set rule) into `configs/frozen.yaml` and `docs/decisions.md` with limitations; extended the fake-data test of the test evaluation to all five runs; switched the app to E3. Did not run the test evaluation. |
 | 2026-12-19 | Test evaluation + analysis | At the students' request: added F1 at 0.5, a comparison table and the planned paired comparisons to `scripts/evaluate_test.py` (tested on fake data), fixed a test import problem, ran the one test evaluation, ran the E3 error analysis and Grad-CAM figures, wrote the weight-randomisation check (`src/retinacare/explain/sanity.py`), showed test scores in the app, and filled `docs/report_material.md` with the saved numbers (notes for the students' report, not the report text). |
 | 2026-12-19 | Docs + submission | Drafted the README results section, `docs/demo_script.md` and `docs/viva_guide.md` (practice notes; answers to be given in the students' own words), investigated the intermittent test failure (logs in `docs/test_logs/`), checked the demo end to end, and assembled the submission folder. |
+| 2026-12-19 | Final report | Claude drafted the final technical report (`RetinaCare_Project_Report`) from `docs/report_material.md`; Eiman and Fatima reviewed and edited it. |
 
 ## What the students did
 Written by Eiman and Fatima themselves, not by the assistant. To be completed by the students:
-decisions approved, Colab runs executed, results reviewed, report written in their own words.
+decisions approved, Colab runs executed, results reviewed, Claude's draft of the final report reviewed and edited.
 
 ## What the assistant did not do
 - It did not run any experiment whose results are reported; GPU training runs on the students' Colab.
-- It did not write the final technical report (it prepared `docs/report_material.md` as notes).
