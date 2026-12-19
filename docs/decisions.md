@@ -89,3 +89,10 @@ better than plain BCE. The choice follows the pre-set rule; the report must say 
 - Validation chose the epochs, the thresholds and the final model, so all validation numbers are
   optimistic; only the test numbers are unbiased.
 - Focal loss (E4) did worse than plain BCE (E2) on val macro PR-AUC and sample F1 (0.597 vs 0.669).
+
+## After the test evaluation (2026-12-19)
+The one test run (commit 8dcffb0, results in `results/test/`, committed in b5695c5) evaluated
+E0–E4 with the frozen thresholds. On test, E3 is not the highest on macro PR-AUC (E2 and E4 are
+slightly higher; the E3 − E2 paired interval includes 0). As planned, nothing was retrained,
+retuned or switched: E3 stays the final model and the result is reported as found
+(`docs/report_material.md` §6.2).

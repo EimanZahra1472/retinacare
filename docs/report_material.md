@@ -6,7 +6,9 @@ written by Eiman and Fatima in their own words (see `docs/AI_USAGE.md`). Structu
 contribution statement and AI-use statement.
 
 Rules: every number comes from a saved file (path given). Where a run has not happened yet the
-text says **not run yet**. Validation numbers are labelled as validation; test numbers come only
+text says **not run yet**. Status 2026-12-19: all five runs trained, validation evaluation done,
+choices frozen (commit 1b704e9), the one test evaluation run (commit 8dcffb0, results committed
+in b5695c5). Numbers below are rounded to 3 decimals from the files named. Validation numbers are labelled as validation; test numbers come only
 from `results/test/test_metrics.json` (one evaluation).
 
 ---
@@ -84,8 +86,11 @@ One line of justification per choice; the decision log with dates is `docs/decis
 ## 5. Experimental setup
 - Experiments (one change each):
   E0 baseline → E1 DenseNet121 (architecture + pretraining) → E2 E1 + augmentation →
-  E3 best(E1, E2) + weighted BCE → E4 best(E1, E2) + focal loss.
-  E3 and E4 both differ from the same reference in the loss only.
+  E3 E2 + weighted BCE → E4 E2 + focal loss. E2 was the better of E1/E2 on val (decision in
+  `docs/decisions.md`), so E2, E3 and E4 differ only in the loss (checked on the saved run configs).
+- Code: E0–E2 trained from commit 712b7d7, E3–E4 from ee288d7; only the E3/E4 config files differ
+  between those commits. The test evaluation ran at commit 8dcffb0 (clean tree).
+- "Best epoch" is counted from 0. E3's best epoch was **the last of its 30 epochs** (see Limitations).
 - Seed 42, one seed per experiment (scope agreed 2026-12-19). Extra seeds: **not done**. E5: **not done**.
 - Hardware: Google Colab T4 (training); laptop CPU (evaluation). Software versions per run in
   `runs/<id>/run_info.json` → `env`; code commit in `run_info.json` → `git`.
@@ -112,47 +117,168 @@ One line of justification per choice; the decision log with dates is `docs/decis
     rate), in `test_metrics.json` → `prevalence_reference`.
 
 ## 6. Results and controlled comparisons
-Not run yet. Fill from:
-- Validation (development): `results/val/val_comparison.csv`, `fig_training_curves.png`,
-  `fig_by_true_count_*.png`, `fig_<run>_count_confusion.png` (`scripts/evaluate_val.py`).
-  Label them "validation; thresholds tuned on the same images".
-- Augmentation decision E1 vs E2: val macro PR-AUC → `docs/decisions.md`.
-- Final test table, E0 vs final (+ any others listed in `configs/frozen.yaml`), with 95% CIs and
-  paired differences: `results/test/test_metrics.json`.
-- Per-label: `results/test/<run>_per_label.csv`, `fig_per_label_f1_E0_vs_final.png`.
-- P10 multi-label evidence, E0 vs final: `results/test/<run>_summary.json` → `multilabel`,
-  `<run>_by_true_count.csv`, `<run>_count_confusion.csv`, `<run>_cooccurrence_pairs.csv`, figures.
 
-Suggested tables: (a) E0–E4 val; (b) E0 vs final on test with CI; (c) P10 image-level, E0 vs final:
-sample F1, sample F1 (labelled), Hamming loss and its all-negative reference, exact match;
-(d) by number of true labels; (e) all/some/none for 2+ label images; (f) co-occurrence summary.
-Report a loss in any comparison as plainly as a gain.
+### 6.1 Validation (development; optimistic)
+Source: `results/val/val_comparison.csv`. Thresholds, best epochs and the final choice were all
+chosen on these images. Macro PR-AUC averages the 39 labels with a val case; "5+" = the 21 labels
+with at least 5 val cases.
+
+| Run | Best epoch / run | Macro PR-AUC | Macro PR-AUC 5+ | Macro F1 5+ | Micro F1 | Sample F1 | Exact match |
+|---|---|---|---|---|---|---|---|
+| E0 baseline CNN | 17 / 20 | 0.085 | 0.150 | 0.201 | 0.210 | 0.239 | 0.064 |
+| E1 DenseNet121 | 11 / 18 | 0.337 | 0.543 | 0.561 | 0.598 | 0.621 | 0.433 |
+| E2 + augmentation | 18 / 25 | 0.370 | 0.573 | 0.589 | 0.640 | 0.669 | 0.511 |
+| E3 + weighted BCE | 29 / 30 | **0.399** | 0.593 | 0.615 | 0.655 | 0.676 | 0.505 |
+| E4 + focal loss | 17 / 24 | 0.361 | 0.567 | 0.580 | 0.584 | 0.597 | 0.383 |
+
+Val paired bootstraps (`results/val/bootstrap_*.json`): E2−E1 macro PR-AUC [−0.006, +0.070];
+E3−E2 macro PR-AUC [−0.020, +0.071]. Both include 0. Figures: `fig_training_curves.png`,
+`fig_by_true_count_*.png`, `fig_<run>_count_confusion.png`.
+
+### 6.2 Test (one evaluation, frozen choices) — the main result
+Source: `results/test/test_comparison.csv`, `test_metrics.json` (640 images). Thresholds tuned on
+val. On test, 36 labels have at least 1 case, 19 have at least 5, 9 have none. Brackets: 95%
+bootstrap CI (1,000 resamples, seed 0).
+
+| Metric | E0 | E1 | E2 | **E3 (final)** | E4 |
+|---|---|---|---|---|---|
+| Macro PR-AUC, 36 labels | 0.077 | 0.350 | 0.395 | 0.370 | 0.391 |
+| Macro PR-AUC, 19 labels 5+ | 0.130 [0.114, 0.158] | 0.558 | 0.618 | 0.606 [0.508, 0.657] | 0.618 |
+| Macro ROC-AUC, 5+ | 0.679 | 0.925 | 0.938 | 0.933 [0.885, 0.945] | 0.928 |
+| Macro F1, 5+ (tuned thresholds) | 0.135 | 0.510 | 0.561 | 0.563 [0.442, 0.594] | 0.579 |
+| Macro F1, 5+, threshold 0.5 | 0.025 | 0.384 | 0.442 | 0.493 | 0.433 |
+| Macro F1, 36 labels | 0.072 | 0.287 | 0.334 | 0.323 | 0.339 |
+| Micro F1 | 0.184 | 0.567 | 0.609 | 0.612 [0.580, 0.643] | 0.585 |
+| Micro F1, threshold 0.5 | 0.092 | 0.588 | 0.614 | 0.627 | 0.603 |
+| Sample F1 | 0.215 [0.193, 0.239] | 0.618 | 0.657 | 0.675 [0.641, 0.706] | 0.639 |
+| Hamming loss (all-negative: 0.023) | 0.088 | 0.023 | 0.018 | 0.019 | 0.022 |
+| Exact match | 0.073 | 0.438 | 0.494 | 0.505 [0.466, 0.545] | 0.430 |
+
+Trivial reference (train prevalence as score): macro PR-AUC 0.029 (36 labels), 0.052 (5+),
+ROC-AUC 0.5.
+
+Note on the "36 labels" macro PR-AUC CI: in a bootstrap resample, labels with only 1–4 test
+cases often drop out (no case drawn) and are left out of that resample's mean. Those rare labels
+pull E3's full-sample value down, so its resampled values sit mostly above it (E3: 0.370, CI
+0.367–0.475). Use the 5+ version for intervals; it is the more stable one.
+
+**Paired differences on test** (second minus first; planned in `configs/frozen.yaml` before the run):
+
+| Comparison | Macro PR-AUC 5+ | Macro F1 5+ | Micro F1 | Sample F1 | Exact match |
+|---|---|---|---|---|---|
+| E1 − E0 (pretrained DenseNet) | +0.348 to +0.474 | +0.286 to +0.415 | +0.353 to +0.414 | +0.366 to +0.436 | +0.323 to +0.403 |
+| E2 − E1 (augmentation) | +0.014 to +0.088 | +0.003 to +0.088 | +0.017 to +0.066 | +0.013 to +0.068 | +0.023 to +0.092 |
+| E3 − E2 (weighted BCE) | −0.044 to +0.020 | −0.045 to +0.040 | −0.019 to +0.026 | −0.005 to +0.039 | −0.019 to +0.042 |
+| E4 − E2 (focal loss) | −0.033 to +0.028 | −0.017 to +0.051 | −0.045 to −0.000 | −0.042 to +0.005 | −0.095 to −0.031 |
+| E3 − E0 (final vs baseline) | +0.383 to +0.515 | +0.328 to +0.457 | +0.395 to +0.460 | +0.421 to +0.497 | +0.389 to +0.473 |
+
+**What we can claim**
+- The final model (E3) is far better than the course baseline on every metric; the whole paired
+  interval is well above 0 (e.g. macro PR-AUC 5+ +0.38 to +0.52, sample F1 +0.42 to +0.50).
+- Most of that gain comes from the pretrained DenseNet121 (E1 − E0).
+- Mild augmentation helped on test too: every E2 − E1 interval is above 0 (small, +0.01 to +0.09).
+- Tuning thresholds on val helps compared with a fixed 0.5 (E3 macro F1 5+: 0.563 vs 0.493).
+- E3 is far above the trivial prevalence reference (macro PR-AUC 5+ 0.606 vs 0.052).
+
+**What we cannot claim**
+- That weighted BCE (E3) beats plain BCE (E2): every E3 − E2 interval includes 0, and on macro
+  PR-AUC E3 is slightly *below* E2 on test (0.606 vs 0.618 on 5+; 0.370 vs 0.395 on 36 labels).
+  E3 won on val by the pre-set rule; on test the loss change makes no detectable difference.
+- That E3 is the best model on test: E2 and E4 have equal or higher macro PR-AUC. We report this
+  as found and do not switch models (the choice was fixed on val before the test run).
+- That focal loss helps: E4 − E2 is not better on any metric and clearly worse on exact match
+  (−0.095 to −0.031) and slightly worse on micro F1.
+- Anything about labels with fewer than 5 test cases (26 of 45 labels): too few cases.
+- Training-to-training variation: one seed per run, so the intervals cover test-set sampling only.
+
+### 6.3 P10 evidence: multi-label handling on test (E0 vs E3)
+Source: `results/test/<run>_summary.json` → `multilabel`, `<run>_by_true_count.csv`,
+`<run>_count_confusion.csv`, `<run>_cooccurrence_pairs.csv`; figures `fig_by_true_count_*.png`,
+`fig_<run>_count_confusion.png`, `fig_per_label_f1_E0_vs_final.png`.
+
+- Labels per image: true mean 1.045; E3 predicts 1.150, E0 predicts 3.788 (E0 floods labels).
+- By number of true labels (exact match / sample F1):
+
+| True labels | Images | E0 exact | E0 sample F1 | E3 exact | E3 sample F1 | E3 label recall |
+|---|---|---|---|---|---|---|
+| 0 | 134 | 0.164 | 0.164 | 0.903 | 0.903 | – |
+| 1 | 367 | 0.065 | 0.197 | 0.493 | 0.621 | 0.703 |
+| 2+ | 139 | 0.007 | 0.312 | 0.151 | 0.597 | 0.570 |
+
+- Images with 2+ labels (139): E3 found **all** labels in 40, **some** in 80, **none** in 19
+  (E0: 23 / 69 / 47); E3 found all and nothing extra in 21 (E0: 1).
+- True vs predicted label count (E3, rows = true 0/1/2/3+, columns = predicted 0/1/2/3+):
+  0: 121 10 3 0 · 1: 44 219 76 28 · 2: 7 51 31 27 · 3+: 0 5 5 13. Many 2-label images get only one
+  label (51), and many 1-label images get two (76).
+- Co-occurrence: 58 label pairs occur together in test. E3 predicts 90 different pairs (E0: 522);
+  55 of 188 true pair instances found (pooled pair recall 0.29, E0 0.18); correlation of true vs
+  predicted pair counts 0.62 (E0 0.28). Most common true pair DR+ODC (26 images): E3 predicted both
+  in only 3. TSLN+ODC (19): 12 found.
+- **Hamming loss** (see §5): E3 0.019 vs 0.023 for "predict nothing"; E0 0.088 is *worse than
+  predicting nothing*. This is why Hamming loss is never shown alone.
 
 ## 7. Error analysis and discussion
-Not run yet. Fill from `scripts/error_analysis.py` (val during development; test after the one
-evaluation) and `scripts/gradcam_figures.py` (val images):
-- labels never predicted although present; lowest-F1 supported labels;
-- "missed X, predicted Y instead" pairs (`*_missed_vs_predicted.csv`);
-- normal images (no label) that received a predicted label (`*_normals_flagged.csv`);
-- most confident false positives / negatives, with Grad-CAM (`results/gradcam/`);
-- whether 2+ label images lose their second label (count confusion below the diagonal).
-Grad-CAM shows regions that raised a label's score; it is not a lesion map.
+Sources: `results/error_analysis/test/E3_densenet_weighted_bce_*` (from the saved test
+predictions; no test images reloaded), same for `val/`; Grad-CAM `results/gradcam/` on
+**validation** images only (only `evaluate_test.py` may load test images).
+
+- Errors on test: 306 false-positive and 239 false-negative label decisions over 640 images.
+- Strong labels (test, 5+ cases): MYA PR-AUC 0.94, DR 0.91, MH 0.85, BRVO 0.81, ODE 0.78.
+  Weak: ERM 0.12, MS 0.22, CRS 0.27, DN 0.28, ODP 0.39 (`E3_..._per_label.csv`).
+- Ten labels with test cases were never predicted: ST, RP, CWS, CB, PRH, HR, TD, CME, CF, CL
+  (all rare; HR has no training images at all).
+- Missed X, predicted Y instead (`*_missed_vs_predicted.csv`): DR→TSLN (8 images), ODC→MH (7),
+  DR→MH (7), DR→DN (7), DN→MH (6), CSR→DN (5). MH (media haze) is the label most often predicted
+  instead of the true one. Possible explanations (not checked; verify with the images or a source
+  before using them): MH relates to overall image clarity rather than one spot, and DR and DN may
+  share small spot-like findings.
+- Normal images flagged: 13 of 134 images without any label got at least one predicted label.
+- Second labels are lost: for 2-label images, 51 of 116 got only one predicted label.
+- Grad-CAM (`gradcam_val_E3_..._vs_E0_baseline_cnn.png`, validation cases; observations from these nine examples only): E3 maps are broad and
+  centred on the posterior pole or optic disc; E0 maps are small and scattered, or highlight the
+  image border. For confident false negatives (score ≈ 0) the map is nearly empty: nothing raised
+  the score, so Grad-CAM has nothing to show. Grad-CAM shows where the score came from, not lesions.
+- **Weight-randomisation check** (Adebayo et al., 2018; `sanity_E3_densenet_weighted_bce.json`,
+  `fig_sanity_E3_densenet_weighted_bce.png`, 24 validation images): trained weights replaced by
+  random ones step by step from the classifier down; Spearman rank correlation with the trained
+  map: classifier only 0.55 (median 0.67); + dense block 4: 0.07; + block 3: 0.05; + block 2: 0.07;
+  all weights: −0.34. Maps become empty in up to 8 of 24 images and are left out of those means.
+  So E3's Grad-CAM depends on the learned weights (it passes the check); once the last dense block
+  is random, the map no longer resembles the trained one. A fully random network highlights the
+  black border, the opposite of the trained maps.
 
 ## 8. Limitations
 - 45 labels on 1,920 train images; ODPM and HR have no train positives; many labels have < 5 val or
-  test positives, so their per-label numbers are very uncertain and thresholds are shared.
+  test positives (26 of 45 on test), so their per-label numbers are very uncertain and thresholds
+  are shared.
 - One seed per experiment: differences smaller than training noise cannot be separated from it.
+  The E3 vs E2 and E4 vs E2 differences are within that range.
+- **E3's best epoch was the last of its 30 epochs** and val macro PR-AUC was still rising (0.3915 in
+  the second-to-last epoch, 0.3987 in the last). A longer run might have scored higher; not retrained,
+  by decision, to keep the plan fixed.
+- The model chosen on val (E3) is not the best on test by macro PR-AUC (E2, E4 slightly higher,
+  within noise). Choosing on val and reporting test as-is is the correct procedure; it shows how
+  small and noisy the loss effects are.
 - Val is used for epoch selection, augmentation choice, final choice and thresholds, so val numbers
-  are optimistic; only test numbers are unbiased, and the test set is small (640 images).
+  are optimistic (E3 val sample F1 0.676 vs test 0.675; macro PR-AUC 0.399 vs 0.370); only test
+  numbers are unbiased, and the test set is small (640 images).
 - Images are 224×224 (MedIMeta); small lesions may be lost by downsampling from up to 4288×2848.
 - Single source dataset (RFMiD); no external validation.
-- Grad-CAM is coarse (7×7 for DenseNet121) and not proof of what the model uses.
+- Grad-CAM is coarse (7×7 for DenseNet121) and not proof of what the model uses; empty maps for
+  low scores.
 - Not a medical device; outputs are model scores.
 
 ## 9. Conclusion
-Not run yet. Answer: did DenseNet121 beat the baseline (with CI)? Did augmentation, weighted BCE or
-focal loss help on val, and does the frozen final model hold up on test? What does the image-level
-analysis show about multi-label handling (2+ label images, label counts, co-occurrence)?
+- A pretrained DenseNet121 with mild augmentation and val-tuned per-label thresholds is far better
+  than the course baseline on the held-out test set (E3 vs E0: macro PR-AUC on 19 labels 0.606 vs
+  0.130, sample F1 0.675 vs 0.215, both with paired intervals well above 0).
+- Pretraining gives most of the gain; augmentation adds a small but consistent gain; the two
+  imbalance losses (weighted BCE, focal) do not give a detectable improvement over plain BCE on
+  test, and focal loss lowers exact match.
+- Multi-label handling: E3 predicts about the right number of labels per image (1.15 vs 1.05),
+  keeps 90% of normal images clean, finds all labels in 40 of 139 multi-label images and some in
+  80 more, and its predicted label pairs follow the true pair pattern (r = 0.62). Its main weakness
+  is the second label of multi-label images and rare labels.
 
 ## 10. References and acknowledgement of external code/resources
 Verify each entry before submission.
@@ -172,6 +298,8 @@ Verify each entry before submission.
 9. Efron B., Tibshirani R. (1993). *An Introduction to the Bootstrap*. Chapman & Hall.
 10. PyTorch, torchvision (ImageNet DenseNet121 weights), scikit-learn, NumPy, pandas, matplotlib;
     FastAPI and React for the app.
+11. Adebayo J., Gilmer J., Muelly M., Goodfellow I., Hardt M., Kim B. (2018). Sanity Checks for
+    Saliency Maps. NeurIPS. (weight-randomisation check)
 - External code: none copied; Grad-CAM written from the paper with PyTorch hooks.
 - AI tools: Claude Code, see `docs/AI_USAGE.md` (must be summarised in the report: code, writing, other).
 
