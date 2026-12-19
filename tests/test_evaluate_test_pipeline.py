@@ -52,8 +52,11 @@ def make_fake_dataset(root: Path, n_per_split=(12, 8, 10)) -> None:
     np.save(root / "task_labels" / "disease labels.npy", y)
 
 
-@pytest.fixture
-def setup(tmp_path, monkeypatch):
+FIVE = ["E0_baseline_cnn", "E1_densenet_bce", "E2_densenet_aug_bce", "E3_densenet_weighted_bce",
+        "E4_densenet_focal"]
+
+
+def build_setup(tmp_path, monkeypatch, baseline, final, others):
     data = tmp_path / "fundus"
     make_fake_dataset(data)
     repo = tmp_path / "repo"
@@ -61,7 +64,7 @@ def setup(tmp_path, monkeypatch):
     (repo / "results" / "thresholds").mkdir(parents=True)
     runs = tmp_path / "runs"
     torch.manual_seed(0)
-    for rid in ("E0_baseline_cnn", "E9_fake_final"):
+    for rid in dict.fromkeys([baseline, final, *others]):
         ck = runs / rid / "checkpoints" / "best.pt"
         ck.parent.mkdir(parents=True)
         torch.save({"model": build_model("baseline_cnn", K).state_dict(),
@@ -69,8 +72,8 @@ def setup(tmp_path, monkeypatch):
         sha = hashlib.sha256(ck.read_bytes()).hexdigest()
         json.dump({"labels": [{"index": j, "threshold": 0.5} for j in range(K)], "checkpoint_sha256": sha},
                   open(repo / "results" / "thresholds" / f"{rid}.json", "w"))
-    frozen = {"frozen": True, "baseline_run_id": "E0_baseline_cnn", "final_run_id": "E9_fake_final",
-              "other_run_ids": [], "min_support": 1, "bootstrap": {"n_boot": 20, "seed": 0}}
+    frozen = {"frozen": True, "baseline_run_id": baseline, "final_run_id": final,
+              "other_run_ids": list(others), "min_support": 1, "bootstrap": {"n_boot": 20, "seed": 0}}
     yaml.safe_dump(frozen, open(repo / "configs" / "frozen.yaml", "w"))
 
     mod = load_script()
@@ -82,6 +85,39 @@ def setup(tmp_path, monkeypatch):
             "--device", "cpu"]
     monkeypatch.setattr(sys, "argv", argv)
     return mod, repo, runs, out
+
+
+@pytest.fixture
+def setup(tmp_path, monkeypatch):
+    return build_setup(tmp_path, monkeypatch, "E0_baseline_cnn", "E9_fake_final", [])
+
+
+def test_all_five_runs_evaluated_with_paired_cis_against_baseline(tmp_path, monkeypatch):
+    """The real plan: E3 final, E0 baseline, E1/E2/E4 as references; one test run covers all five."""
+    mod, repo, runs, out = build_setup(tmp_path, monkeypatch, "E0_baseline_cnn", "E3_densenet_weighted_bce",
+                                       ["E1_densenet_bce", "E2_densenet_aug_bce", "E4_densenet_focal"])
+    mod.main()
+    m = json.loads((out / "test_metrics.json").read_text())
+    assert set(m["models"]) == set(FIVE)
+    assert set(m["bootstrap"]["models"]) == set(FIVE)
+    for rid in FIVE[1:]:
+        d = m["bootstrap"]["differences"][f"{rid} - E0_baseline_cnn"]
+        assert {"macro_pr_auc_supported", "sample_f1"} <= set(d)
+    assert len(m["bootstrap"]["differences"]) == 4
+    for rid in FIVE:
+        assert (out / f"{rid}_per_label.csv").exists() and (out / f"{rid}_summary.json").exists()
+
+
+def test_committed_frozen_plan_covers_all_five_runs():
+    """configs/frozen.yaml as committed: E3 final, E0 baseline, the rest as references."""
+    fz = yaml.safe_load(open(ROOT / "configs" / "frozen.yaml"))
+    if not fz.get("frozen"):
+        pytest.skip("not frozen yet")
+    assert fz["baseline_run_id"] == "E0_baseline_cnn" and fz["final_run_id"] == "E3_densenet_weighted_bce"
+    assert set([fz["baseline_run_id"], fz["final_run_id"], *fz["other_run_ids"]]) == set(FIVE)
+    for rid in FIVE:
+        th = json.loads((ROOT / "results" / "thresholds" / f"{rid}.json").read_text())
+        assert th["source"] == "validation split only"
 
 
 def test_full_run_writes_everything_and_refuses_second_run(setup):

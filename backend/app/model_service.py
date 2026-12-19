@@ -63,7 +63,7 @@ class ModelService:
 
     # ------------------------------------------------------------------ loading
     def _choose_run(self) -> tuple[str | None, str | None, bool]:
-        frozen_path = self.s.repo / "configs" / "frozen.yaml"
+        frozen_path = self.s.frozen_path
         fz = yaml.safe_load(frozen_path.read_text(encoding="utf-8")) if frozen_path.exists() else {}
         final = fz.get("final_run_id") if fz.get("frozen") else None
         if self.s.run_override:

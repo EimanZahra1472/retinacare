@@ -52,6 +52,40 @@
       "val_hamming_loss": 0.017569444444444443,
       "val_hamming_all_negative_reference": 0.0240625,
       "val_exact_match": 0.5109375
+    },
+    {
+      "run_id": "E3_densenet_weighted_bce",
+      "best_epoch": 29,
+      "epochs_run": 30,
+      "val_macro_pr_auc_all": 0.39865657266821886,
+      "n_labels_all": 39,
+      "val_macro_pr_auc_supported": 0.5927947287547164,
+      "n_labels_supported": 21,
+      "val_macro_roc_auc_supported": 0.9267214753860639,
+      "val_macro_f1_supported": 0.6153302615656232,
+      "val_micro_f1": 0.6551961459050241,
+      "val_sample_f1": 0.675982142857143,
+      "val_sample_f1_labelled": 0.645511010728402,
+      "val_hamming_loss": 0.017395833333333333,
+      "val_hamming_all_negative_reference": 0.0240625,
+      "val_exact_match": 0.5046875
+    },
+    {
+      "run_id": "E4_densenet_focal",
+      "best_epoch": 17,
+      "epochs_run": 24,
+      "val_macro_pr_auc_all": 0.36106727604614475,
+      "n_labels_all": 39,
+      "val_macro_pr_auc_supported": 0.5667209406014537,
+      "n_labels_supported": 21,
+      "val_macro_roc_auc_supported": 0.9262608608671548,
+      "val_macro_f1_supported": 0.5799971812111843,
+      "val_micro_f1": 0.583941605839416,
+      "val_sample_f1": 0.5974144345238095,
+      "val_sample_f1_labelled": 0.6074016563146998,
+      "val_hamming_loss": 0.02375,
+      "val_hamming_all_negative_reference": 0.0240625,
+      "val_exact_match": 0.3828125
     }
   ]
 }

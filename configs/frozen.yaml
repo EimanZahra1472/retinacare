@@ -3,10 +3,10 @@
 # set frozen: true, run scripts/evaluate_val.py so results/thresholds/ is current,
 # then COMMIT this file and results/thresholds/ BEFORE running evaluate_test.py.
 # evaluate_test.py refuses to run if this file or a thresholds file is uncommitted or modified.
-frozen: false
+frozen: true                # frozen 2026-12-19 from validation evidence only (docs/decisions.md)
 baseline_run_id: E0_baseline_cnn
-final_run_id: null          # the proposed model, chosen on val. null = not chosen yet
-other_run_ids: []           # optional extra test references (e.g. E1..E4), listed before the test run;
+final_run_id: E3_densenet_weighted_bce   # highest val macro PR-AUC (pre-set rule), 0.3987
+other_run_ids: [E1_densenet_bce, E2_densenet_aug_bce, E4_densenet_focal]   # test references, listed before the test run;
                             # their test numbers are reported but never used to choose anything
 min_support: 5              # "supported" labels: >= 5 positives in the evaluated split (fixed 2026-12-19)
 bootstrap: {n_boot: 1000, seed: 0}

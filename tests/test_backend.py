@@ -46,6 +46,7 @@ def env(tmp_path, monkeypatch):
     monkeypatch.setenv("RETINACARE_RUNS_ROOT", str(runs))
     monkeypatch.setenv("RETINACARE_RESULTS_ROOT", str(results))
     monkeypatch.setenv("RETINACARE_STORAGE", str(tmp_path / "storage"))
+    monkeypatch.setenv("RETINACARE_FROZEN", str(tmp_path / "frozen.yaml"))   # not the repo's real file
     monkeypatch.delenv("RETINACARE_RUN", raising=False)
     monkeypatch.delenv("RETINACARE_ALLOW_SMOKE", raising=False)
     return runs, results, monkeypatch
@@ -177,3 +178,13 @@ def test_model_status_reads_saved_scores_and_training_date(env):
         st = c.get("/api/model").json()
     assert st["trained_at"] == "2026-12-19 10:00:00"
     assert st["val_scores"]["macro_pr_auc"] == 0.4 and st["test_scores"] is None
+
+
+def test_frozen_final_model_is_served_as_final_not_interim(env, tmp_path):
+    runs, results, mp = env
+    make_run(runs, results, "E3_fake")
+    (tmp_path / "frozen.yaml").write_text("frozen: true\nfinal_run_id: E3_fake\n")
+    with client() as c:
+        st = c.get("/api/model").json()
+        assert st["available"] and st["run_id"] == "E3_fake" and st["source"] == "configs/frozen.yaml"
+        assert st["is_frozen_final"] is True and st["interim"] is False

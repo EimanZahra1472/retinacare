@@ -1,0 +1,141 @@
+{
+  "run_id": "E4_densenet_focal",
+  "split": "val",
+  "note": "VALIDATION split. Optimistic: best epoch chosen on val; thresholds tuned on these same val images. For development decisions only, not a final result.",
+  "label_wise": {
+    "n_images": 640,
+    "n_labels_total": 45,
+    "n_labels_with_positive": 39,
+    "min_support": 5,
+    "n_labels_supported": 21,
+    "macro_f1_all": 0.3497376888529212,
+    "macro_f1_all_n": 39,
+    "macro_f1_supported": 0.5799971812111843,
+    "macro_f1_supported_n": 21,
+    "macro_precision_all": 0.32859634438316804,
+    "macro_precision_all_n": 39,
+    "macro_precision_supported": 0.5516713667040393,
+    "macro_precision_supported_n": 21,
+    "macro_recall_all": 0.43100937390882205,
+    "macro_recall_all_n": 39,
+    "macro_recall_supported": 0.6893348690052725,
+    "macro_recall_supported_n": 21,
+    "macro_roc_auc_all": 0.8315692602482565,
+    "macro_roc_auc_all_n": 39,
+    "macro_roc_auc_supported": 0.9262608608671548,
+    "macro_roc_auc_supported_n": 21,
+    "macro_pr_auc_all": 0.36106727604614475,
+    "macro_pr_auc_all_n": 39,
+    "macro_pr_auc_supported": 0.5667209406014537,
+    "macro_pr_auc_supported_n": 21,
+    "micro_f1": 0.583941605839416
+  },
+  "multilabel": {
+    "example_based": {
+      "n_images": 640,
+      "n_labels": 45,
+      "sample_f1": 0.5974144345238095,
+      "sample_f1_labelled": 0.6074016563146998,
+      "n_images_labelled": 506,
+      "hamming_loss": 0.02375,
+      "hamming_loss_all_negative": 0.0240625,
+      "exact_match": 0.3828125,
+      "mean_true_labels": 1.0828125,
+      "mean_pred_labels": 1.4859375
+    },
+    "by_true_count": [
+      {
+        "true_labels": "0",
+        "n_images": 134,
+        "exact_match": 0.5597014925373134,
+        "sample_f1": 0.5597014925373134,
+        "hamming_loss": 0.013432835820895522,
+        "mean_true_labels": 0.0,
+        "mean_pred_labels": 0.6044776119402985,
+        "label_recall": null,
+        "false_positive_labels_per_image": 0.6044776119402985,
+        "share_no_prediction": 0.5597014925373134
+      },
+      {
+        "true_labels": "1",
+        "n_images": 354,
+        "exact_match": 0.3785310734463277,
+        "sample_f1": 0.5920096852300243,
+        "hamming_loss": 0.023477715003138732,
+        "mean_true_labels": 1.0,
+        "mean_pred_labels": 1.5423728813559323,
+        "label_recall": 0.7429378531073446,
+        "false_positive_labels_per_image": 0.7994350282485876,
+        "share_no_prediction": 0.10734463276836158
+      },
+      {
+        "true_labels": "2+",
+        "n_images": 152,
+        "exact_match": 0.23684210526315788,
+        "sample_f1": 0.6432487468671679,
+        "hamming_loss": 0.03347953216374269,
+        "mean_true_labels": 2.2302631578947367,
+        "mean_pred_labels": 2.1315789473684212,
+        "label_recall": 0.640117994100295,
+        "false_positive_labels_per_image": 0.7039473684210527,
+        "share_no_prediction": 0.019736842105263157
+      }
+    ],
+    "count_confusion": {
+      "rows_true_cols_pred": [
+        "0",
+        "1",
+        "2",
+        "3+"
+      ],
+      "matrix": [
+        [
+          75,
+          41,
+          15,
+          3
+        ],
+        [
+          38,
+          170,
+          93,
+          53
+        ],
+        [
+          3,
+          26,
+          57,
+          31
+        ],
+        [
+          0,
+          9,
+          11,
+          15
+        ]
+      ]
+    },
+    "multi_label_recovery": {
+      "n_images": 152,
+      "all": 61,
+      "some": 76,
+      "none": 15,
+      "all_share": 0.40131578947368424,
+      "some_share": 0.5,
+      "none_share": 0.09868421052631579,
+      "all_and_no_extra": 36,
+      "mean_found_fraction": 0.6502192982456141
+    },
+    "cooccurrence": {
+      "n_true_pairs": 65,
+      "n_pred_pairs": 143,
+      "true_pair_instances": 222,
+      "pred_pair_instances": 635,
+      "pair_instances_both_found": 86,
+      "pooled_pair_recall": 0.38738738738738737,
+      "pooled_pair_precision": 0.13543307086614173,
+      "pred_pairs_never_true": 99,
+      "pearson_true_vs_pred_pair_counts": 0.49872683169443266
+    }
+  }
+}

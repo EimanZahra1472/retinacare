@@ -54,5 +54,38 @@ These intervals are optimistic (val also chose the epoch and thresholds) and com
 The decision rule (higher val macro PR-AUC) was fixed before the runs and is kept; the report must
 state that the augmentation gain is small and uncertain.
 
-## Frozen before test evaluation
-not frozen yet
+## Frozen before test evaluation (2026-12-19, validation only)
+All five runs finished on Colab T4, seed 42, one seed each. E0–E2 from commit 712b7d7, E3–E4 from
+ee288d7; between the two commits only the E3/E4 config files changed (`git diff 712b7d7 ee288d7`).
+E3 and E4 differ from E2 only in the loss (checked on the saved run configs).
+
+| Run | Loss | Best epoch / epochs run | Val macro PR-AUC (39 labels with a val case) |
+|---|---|---|---|
+| E0_baseline_cnn | BCE | 17 / 20 | 0.0853 |
+| E1_densenet_bce | BCE | 11 / 18 | 0.3368 |
+| E2_densenet_aug_bce | BCE | 18 / 25 | 0.3698 |
+| E3_densenet_weighted_bce | weighted BCE | 29 / 30 | 0.3987 |
+| E4_densenet_focal | focal | 17 / 24 | 0.3611 |
+
+- **Final model: E3_densenet_weighted_bce**, by the rule fixed before training (highest val macro
+  PR-AUC). No retraining or further tuning after this choice.
+- **Baseline: E0_baseline_cnn.** E1, E2 and E4 are evaluated on test as references only; their
+  test numbers are reported but choose nothing.
+- **Thresholds:** tuned on validation for every run by `scripts/evaluate_val.py` (per label,
+  F1-optimal, for the 21 labels with at least 5 val positives; one shared threshold for the other
+  24), tied to each checkpoint by sha256, committed in `results/thresholds/` with this file.
+- **min_support 5**, **bootstrap 1000 resamples, seed 0** (unchanged).
+
+Uncertainty on validation (`results/val/bootstrap_E3_densenet_weighted_bce_vs_E2_densenet_aug_bce.json`,
+E3 minus E2, paired, 1000 resamples): macro PR-AUC [-0.020, +0.071], sample F1 [-0.016, +0.030],
+exact match [-0.038, +0.027]. Every interval includes 0: on validation, weighted BCE is not clearly
+better than plain BCE. The choice follows the pre-set rule; the report must say the gain is uncertain.
+
+**Limitations to report:**
+- **E3's best epoch was its last one (epoch 29 of 0–29, the 30-epoch cap).** Its val macro PR-AUC was
+  still rising (0.3915 at epoch 28, 0.3987 at 29), so a longer run might have scored higher. Not
+  retrained, by decision, to keep the plan and the one-change-at-a-time comparison.
+- One seed per experiment (extra seeds and E5 not done).
+- Validation chose the epochs, the thresholds and the final model, so all validation numbers are
+  optimistic; only the test numbers are unbiased.
+- Focal loss (E4) did worse than plain BCE (E2) on val macro PR-AUC and sample F1 (0.597 vs 0.669).
