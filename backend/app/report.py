@@ -73,7 +73,7 @@ def render(analysis: dict, model_status: dict, image_png: bytes | None,
         cam_fig = '<figure><div class="noimg">Grad-CAM not available for this analysis</div><figcaption>&nbsp;</figcaption></figure>'
 
     return f"""<!DOCTYPE html>
-<html lang="en"><head><meta charset="utf-8"><title>RetinaCare report {e(analysis['id'])}</title>
+<html lang="en"><head><meta charset="utf-8"><title>RetinaCare report {e(analysis['id'])}</title><link rel="icon" type="image/svg+xml" href="/favicon-v1.svg"><link rel="icon" type="image/png" sizes="32x32" href="/favicon-v1.png">
 <style>
  @page {{ size: A4; margin: 13mm 14mm; }}
  * {{ box-sizing: border-box; }}

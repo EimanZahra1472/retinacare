@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32">
+  <title>RetinaCare</title>
+  <rect width="32" height="32" rx="7" fill="#0a101b"/>
+  <circle cx="16" cy="16" r="12.5" fill="#1d2636" stroke="#e07a1f" stroke-width="1.6"/>
+  <path d="M10.4 20.2c2.5-1.7 3.3-5 4.2-8.3M12.9 22.7c2.5-.8 5-2.5 7.5-5.8M9.6 15.2c2.5 0 5 .8 7.5-1.7" stroke="#ec943a" stroke-opacity=".6" stroke-width="1.2" fill="none" stroke-linecap="round"/>
+  <circle cx="19.3" cy="13.5" r="2.8" fill="#f6cd97"/>
+</svg>
