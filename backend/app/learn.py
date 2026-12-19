@@ -6,6 +6,7 @@ Each article was written from ONE public patient-information page (listed in `so
 MedIMeta fundus / RFMiD task, so the reader can connect the article to the model's outputs; it is
 not a claim that the label and the disease are the same thing.
 Content drafted by Claude Code (see docs/AI_USAGE.md); to be checked by the students.
+"key_points" only restate sentences of the same article.
 """
 from __future__ import annotations
 
@@ -24,6 +25,7 @@ NEI_BASE = "https://www.nei.nih.gov/learn-about-eye-health/eye-conditions-and-di
 ARTICLES: list[dict] = [
     {
         "id": "diabetic-retinopathy",
+        "key_points": ["Affects blood vessels in the retina of people with diabetes.", "The early stages usually have no symptoms.", "NEI advises a dilated eye exam at least once a year for people with diabetes."],
         "title": "Diabetic retinopathy",
         "dataset_labels": ["DR"],
         "summary": "An eye condition that can cause vision loss and blindness in people who have diabetes. "
@@ -47,6 +49,7 @@ ARTICLES: list[dict] = [
     },
     {
         "id": "amd",
+        "key_points": ["Ageing damages the macula and can blur central vision.", "Early AMD has no symptoms; wavy straight lines are a warning sign of late AMD.", "Found in a comprehensive dilated eye exam, sometimes with OCT imaging."],
         "title": "Age-related macular degeneration (AMD)",
         "dataset_labels": ["ARMD"],
         "summary": "An eye disease that can blur central vision. It happens when ageing damages the macula, "
@@ -70,6 +73,7 @@ ARTICLES: list[dict] = [
     },
     {
         "id": "glaucoma",
+        "key_points": ["Damages the optic nerve and can cause vision loss.", "Usually no symptoms at first; half of people with glaucoma do not know they have it.", "Found only by a comprehensive dilated eye exam."],
         "title": "Glaucoma",
         "dataset_labels": ["ODC"],
         "summary": "A group of eye diseases that can cause vision loss and blindness by damaging the optic "
@@ -95,6 +99,7 @@ ARTICLES: list[dict] = [
     },
     {
         "id": "myopia",
+        "key_points": ["Far-away objects look blurry because light focuses in front of the retina.", "Usually starts between ages 6 and 14.", "Found in a comprehensive eye exam."],
         "title": "Nearsightedness (myopia)",
         "dataset_labels": ["MYA"],
         "summary": "A refractive error that makes far-away objects look blurry, because light focuses in front "
@@ -117,6 +122,7 @@ ARTICLES: list[dict] = [
     },
     {
         "id": "macular-hole",
+        "key_points": ["An opening in the macula that can blur central vision.", "Straight lines can look bent or wavy early on.", "Found with OCT imaging and a dilated eye exam."],
         "title": "Macular hole",
         "dataset_labels": ["MHL"],
         "summary": "A rare eye condition in which an opening forms in the macula, usually after it has been "
@@ -139,6 +145,7 @@ ARTICLES: list[dict] = [
     },
     {
         "id": "retinal-artery-occlusion",
+        "key_points": ["A blockage in a small artery that carries blood to the retina.", "Causes sudden blurring or loss of vision in all or part of one eye.", "Very rare in this dataset."],
         "title": "Retinal artery occlusion",
         "dataset_labels": ["CRAO", "BRAO"],
         "summary": "A blockage in one of the small arteries that carry blood to the retina.",

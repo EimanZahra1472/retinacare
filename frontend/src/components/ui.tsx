@@ -47,11 +47,6 @@ export function Notice() {
   );
 }
 
-/** Kept for old call sites: the notice is now shown once by the app shell, so this renders nothing. */
-export function Disclaimer() {
-  return null;
-}
-
 /** One line about the served model, with a link to the full numbers. */
 export function ModelSummary({ status, dark = false }: { status: ModelStatus | null; dark?: boolean }) {
   if (!status?.available || status.smoke) return null;
@@ -68,17 +63,17 @@ export function ModelSummary({ status, dark = false }: { status: ModelStatus | n
 export function NotAvailable({ detail, compact = false }: { detail?: string; compact?: boolean }) {
   return (
     <div title={detail} className={`flex items-start gap-3 rounded-lg border border-dashed border-ink-200 bg-white ${compact ? "p-3" : "p-4"}`}>
-      <Icon name="clock" className="mt-0.5 h-5 w-5 shrink-0 text-slate-500" />
+      <Icon name="clock" className="mt-0.5 h-5 w-5 shrink-0 text-ink-500" />
       <div>
-        <p className="text-sm font-semibold text-slate-800">Not available yet</p>
-        <p className="text-sm text-slate-600">The model is still being trained. Scores appear here once a trained model is ready.</p>
+        <p className="text-sm font-semibold text-ink-800">Not available yet</p>
+        <p className="text-sm text-ink-600">The model is still being trained. Scores appear here once a trained model is ready.</p>
       </div>
     </div>
   );
 }
 
 export function NotRunYet({ what }: { what: string }) {
-  return <p className="text-sm text-slate-500">{what}: not run yet.</p>;
+  return <p className="text-sm text-ink-500">{what}: not run yet.</p>;
 }
 
 export function ErrorState({ message, onRetry }: { message: string; onRetry?: () => void }) {
@@ -108,33 +103,6 @@ export function SmokeBanner({ status }: { status: ModelStatus | null }) {
   return (
     <div className="bg-red-700 px-4 py-2 text-center text-sm font-semibold text-white">
       Test model in use: pipeline check only. Every score shown is meaningless.
-    </div>
-  );
-}
-
-/** Which trained model is serving, with its saved scores and the split they come from. */
-export function ModelNote({ status }: { status: ModelStatus | null }) {
-  if (!status?.available || status.smoke) return null;
-  const v = status.val_scores, t = status.test_scores;
-  const tag = status.is_frozen_final ? "Final model" : "Interim model";
-  return (
-    <div className="flex flex-col gap-2 rounded-lg border border-accent-200 bg-accent-50 px-4 py-3 text-sm text-slate-700 sm:flex-row sm:items-start sm:gap-3">
-      <span className="w-fit shrink-0 rounded bg-accent-700 px-1.5 py-0.5 text-[11px] font-semibold uppercase tracking-wide text-white">{tag}</span>
-      <div className="space-y-0.5">
-        <p className="font-medium text-slate-900">{runName(status.run_id)}</p>
-        {status.interim && <p>Chosen on validation results before the final model was fixed; the final model may differ.</p>}
-        {v && <p><span className="font-medium">Validation split:</span> macro PR-AUC {fmt(v.macro_pr_auc)} ({v.n_labels} labels), sample F1 {fmt(v.sample_f1)}. Optimistic, because these images also chose the model and its thresholds.</p>}
-        <p><span className="font-medium">Test split:</span> {t ? <>macro PR-AUC {fmt(t.macro_pr_auc)} ({t.n_labels_all} labels), sample F1 {fmt(t.sample_f1)}. Measured once, after every choice was fixed.</> : "not run yet."}</p>
-      </div>
-    </div>
-  );
-}
-
-export function Stat({ value, label }: { value: ReactNode; label: string }) {
-  return (
-    <div>
-      <p className="text-2xl font-semibold tabular-nums text-slate-900">{value}</p>
-      <p className="text-xs uppercase tracking-wide text-slate-500">{label}</p>
     </div>
   );
 }

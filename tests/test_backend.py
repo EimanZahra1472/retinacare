@@ -191,6 +191,27 @@ def test_try_a_sample_serves_listed_validation_images_only(env, make_fake_datase
         assert c.get("/api/samples").json() == []
 
 
+def test_learning_center_images_are_training_images_with_their_dataset_labels(env, make_fake_dataset):
+    runs, results, mp = env
+    root = runs.parent / "fundus"
+    make_fake_dataset(root)
+    mp.setenv("RETINACARE_DATA", str(root))
+    train = set((root / "splits" / "train.txt").read_text().split())
+    codes = ["DR", "MH", "ODC", "TSLN"]
+    y = np.load(root / "task_labels" / "disease labels.npy")
+    rows = {p: i for i, p in enumerate((root / "annotations.csv").read_text().split()[1:])}
+    with client() as c:
+        arts = {a["id"]: a for a in c.get("/api/learn").json()}
+        dr = arts["diabetic-retinopathy"]["image"]
+        assert dr is not None and dr["split"] == "train" and "DR" in dr["labels"]
+        p = "images/" + dr["filename"]
+        assert p in train and dr["labels"] == [codes[j] for j in np.flatnonzero(y[rows[p]])]
+        assert c.get("/api/learn/diabetic-retinopathy/image").status_code == 200
+        assert arts["macular-hole"]["image"] is None                     # MHL is not in the fake dataset
+        assert c.get("/api/learn/macular-hole/image").status_code == 404
+        assert all(len(a["key_points"]) == 3 for a in arts.values())
+
+
 def test_committed_demo_samples_are_validation_images():
     from pathlib import Path
     d = json.loads((Path(__file__).resolve().parents[1] / "configs" / "demo_samples.json").read_text(encoding="utf-8"))

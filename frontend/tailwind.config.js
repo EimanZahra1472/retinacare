@@ -10,8 +10,6 @@ export default {
                600: "#434e62", 700: "#2f394b", 800: "#1d2636", 900: "#121a28", 950: "#0a101b" },
         paper: { DEFAULT: "#f7f5f0", 2: "#efece4", line: "#e2ddd2" },
         viewer: "#060708",
-        // legacy alias for pages not yet redesigned; removed when the redesign is complete
-        accent: { 50: "#f2f4f7", 100: "#e4e8ee", 200: "#c9d0db", 600: "#2f394b", 700: "#1d2636", 800: "#121a28" },
         amber: { 50: "#fdf5ea", 100: "#fbe7cc", 200: "#f6cd97", 300: "#f2b062", 400: "#ec943a", 500: "#e07a1f",
                  600: "#c06214", 700: "#974c12", 800: "#733a10" },
       },

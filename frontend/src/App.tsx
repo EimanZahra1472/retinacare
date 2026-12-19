@@ -1,8 +1,8 @@
-import { ReactNode, useEffect, useState } from "react";
+import { useEffect, useState } from "react";
 import { NavLink, Route, Routes, useLocation } from "react-router-dom";
 import { ModelStatus } from "./api";
 import Icon from "./components/Icon";
-import { Container, Notice, runName, SmokeBanner } from "./components/ui";
+import { Notice, runName, SmokeBanner } from "./components/ui";
 import { useModel } from "./useModel";
 import Dashboard from "./pages/Dashboard";
 import Analysis from "./pages/Analysis";
@@ -74,10 +74,6 @@ function Brand() {
   );
 }
 
-function Legacy({ children }: { children: ReactNode }) {
-  return <Container className="space-y-6 py-8">{children}</Container>;
-}
-
 export default function App() {
   const { status, error } = useModel();
   const [menuOpen, setMenuOpen] = useState(false);
@@ -119,7 +115,7 @@ export default function App() {
               <Route path="/explain" element={<Explain status={status} />} />
               <Route path="/explain/:id" element={<Explain status={status} />} />
               <Route path="/performance" element={<Performance />} />
-              <Route path="/learn" element={<Legacy><Learn /></Legacy>} />
+              <Route path="/learn" element={<Learn status={status} />} />
               <Route path="/history" element={<History status={status} />} />
             </Routes>
           </main>

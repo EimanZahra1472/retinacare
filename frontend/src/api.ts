@@ -15,7 +15,8 @@ export interface LabelResult { code: string; name: string; score: number; thresh
 export interface Analysis { id: string; created: string; filename: string; run_id: string; smoke: boolean; results: LabelResult[] }
 export interface HistoryItem { id: string; created: string; filename: string; run_id: string; smoke: boolean; above_threshold: string[] }
 export interface Sample { filename: string; kind: string; caption: string; true_labels: string[] }
-export interface Article { id: string; title: string; summary: string; sections: { heading: string; text: string }[];
+export interface Article { id: string; title: string; summary: string; key_points: string[]; dataset_labels: string[];
+  image: { filename: string; split: string; labels: string[] } | null; sections: { heading: string; text: string }[];
   sources: { title: string; url: string; publisher: string; accessed: string }[] }
 
 export class ApiError extends Error {
@@ -66,10 +67,10 @@ export const api = {
   },
 };
 
-export const sampleImageUrl = "/api/dataset/sample-image";
 export const imageUrl = (id: string) => `/api/analyses/${id}/image`;
 export const gradcamUrl = (id: string, code: string) => `/api/analyses/${id}/gradcam/${encodeURIComponent(code)}`;
 export const reportUrl = (id: string) => `/api/analyses/${id}/report`;
 export const sampleImageOf = (name: string) => `/api/samples/${encodeURIComponent(name)}/image`;
 export const sampleGradcamOf = (name: string, code: string) => `/api/samples/${encodeURIComponent(name)}/gradcam/${encodeURIComponent(code)}?layer=heat`;
+export const learnImageUrl = (id: string) => `/api/learn/${encodeURIComponent(id)}/image`;
 export const figureUrl = (path: string) => `/api/figures/${path}`;

@@ -10,6 +10,7 @@ from __future__ import annotations
 from contextlib import asynccontextmanager
 from dataclasses import asdict
 
+import numpy as np
 from fastapi import FastAPI, File, HTTPException, UploadFile
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import FileResponse, HTMLResponse, Response
@@ -234,6 +235,51 @@ def figure(sub: str, name: str):
     return FileResponse(path, media_type="image/png")
 
 
+def _learn_image(article: dict) -> dict | None:
+    """First TRAINING image whose only dataset label is one of the article's labels (else the first that has
+    one of them). The caption names the image's dataset labels and nothing else."""
+    from retinacare.data.dataset import read_all_labels, read_label_info, read_split_paths, split_indices
+    root = state["settings"].data_root
+    key = (str(root), article["id"])
+    if key in _LEARN_CACHE:
+        return _LEARN_CACHE[key]
+    found = None
+    try:
+        codes = read_label_info(root).codes
+        paths, rows, y = read_split_paths(root, "train"), split_indices(root, "train"), read_all_labels(root)
+        want = [codes.index(c) for c in article.get("dataset_labels", []) if c in codes]
+        for only in (True, False):
+            for p, r in zip(paths, rows):
+                on = set(np.flatnonzero(y[r]).tolist())
+                if any(j in on for j in want) and (not only or len(on) == 1) and (root / p).is_file():
+                    found = {"path": p, "filename": p.split("/")[-1], "split": "train",
+                             "labels": [codes[j] for j in sorted(on)]}
+                    break
+            if found:
+                break
+    except (OSError, ValueError, IndexError):
+        found = None
+    _LEARN_CACHE[key] = found
+    return found
+
+
+_LEARN_CACHE: dict = {}
+
+
 @app.get("/api/learn")
 def learn():
-    return ARTICLES
+    out = []
+    for a in ARTICLES:
+        img = _learn_image(a)
+        out.append({**a, "image": None if img is None else {k: img[k] for k in ("filename", "split", "labels")}})
+    return out
+
+
+@app.get("/api/learn/{article_id}/image")
+def learn_image(article_id: str):
+    a = next((x for x in ARTICLES if x["id"] == article_id), None)
+    img = _learn_image(a) if a else None
+    if img is None:
+        raise HTTPException(404, detail="No suitable training image on this computer.")
+    data = (state["settings"].data_root / img["path"]).read_bytes()
+    return Response(report.png_of(_model().model_input_image(data)), media_type="image/png")
