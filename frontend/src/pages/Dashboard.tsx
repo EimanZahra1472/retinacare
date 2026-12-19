@@ -1,146 +1,192 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
-import { api, ModelStatus, sampleImageUrl } from "../api";
+import { api, imageUrl, ModelStatus, sampleGradcamOf, sampleImageOf } from "../api";
+import { clearBackground } from "../heat";
 import Icon from "../components/Icon";
 import LabelImbalance from "../components/LabelImbalance";
-import { Card, ErrorState, fmt, Loading, NotAvailable, runName, Skeleton, Stat } from "../components/ui";
+import { Container, ErrorState, Loading, NotAvailable } from "../components/ui";
+import { CI, f3, sgn, testMetric, TestView } from "../perf";
 import { useApi } from "../useApi";
 
-const STEPS = [
-  ["/analysis", "upload", "Upload", "Add a colour photograph of the retina (fundus image)."],
-  ["/analysis", "bars", "Model scores", "One independent score for each of the 45 labels."],
-  ["/explain", "eye", "Grad-CAM", "See which image regions raised a label's score."],
-  ["/history", "file", "Report", "Print or save a report; past analyses are kept here."],
-] as const;
+// The hero shows real output of the served model on one VALIDATION image (listed in configs/demo_samples.json).
+const HERO = { file: "002088.tiff", code: "DR", name: "diabetic retinopathy" };
 
-const pct = (a: number, b: number) => `${Math.round((100 * a) / b)}%`;
+export default function Dashboard({ status, backendError }: { status: ModelStatus | null; backendError: string | null }) {
+  const ds = useApi(() => api.dataset());
+  const perf = useApi(() => api.performance());
+  const hist = useApi(() => api.history());
+  const test: TestView | null = perf.data?.test ?? null;
 
-function ModelBox({ status, offline }: { status: ModelStatus | null; offline: boolean }) {
-  if (!status) return offline ? <p className="muted">Model status unavailable while the server is not reachable.</p> : <Loading lines={2} />;
-  if (!status.available) return <NotAvailable compact detail={status.reason} />;
-  const v = status.val_scores, t = status.test_scores;
   return (
-    <div className="space-y-3 text-sm">
-      <div>
-        {(status.interim || status.is_frozen_final) && <p className="text-xs font-semibold uppercase tracking-wide text-accent-700">{status.is_frozen_final ? "Final model" : "Interim model"}</p>}
-        <p className="text-base font-semibold text-slate-900">{runName(status.run_id)}</p>
+    <>
+      <Hero status={status} />
+      <Container className="space-y-16 pt-12">
+        {backendError && <ErrorState message={backendError} />}
+
+        <section aria-labelledby="results-h" className="space-y-6">
+          <div className="flex flex-col gap-2 sm:flex-row sm:items-end sm:justify-between">
+            <div className="space-y-2">
+              <p className="eyebrow">Test split · {test ? `${test.n_images} images, measured once` : "not run yet"}</p>
+              <h2 id="results-h">Final model against the course baseline</h2>
+            </div>
+            <Link to="/performance" className="link shrink-0 text-sm">All five models and intervals</Link>
+          </div>
+          {perf.loading ? <Loading /> : perf.error ? <ErrorState message={perf.error} onRetry={perf.retry} />
+            : !test ? <p className="muted">Test evaluation: not run yet.</p> : <KeyResults t={test} />}
+        </section>
+
+        <section aria-label="Label imbalance">
+          {ds.loading ? <Loading /> : ds.error ? <ErrorState message={ds.error} onRetry={ds.retry} />
+            : ds.data?.labels ? <LabelImbalance rows={ds.data.labels} /> : <p className="muted">Dataset summary not available.</p>}
+          {ds.data?.overview && <DataFacts o={ds.data.overview} />}
+        </section>
+
+        {(hist.data ?? []).length > 0 && (
+          <section aria-labelledby="recent-h" className="space-y-4">
+            <div className="flex items-baseline justify-between gap-4">
+              <h2 id="recent-h">Recent analyses</h2>
+              <Link to="/history" className="link text-sm">Reports & History</Link>
+            </div>
+            <ul className="flex gap-4 overflow-x-auto pb-2">
+              {hist.data!.slice(0, 6).map((h) => (
+                <li key={h.id} className="w-36 shrink-0">
+                  <Link to={`/analysis?id=${h.id}`} className="group block">
+                    <img src={imageUrl(h.id)} alt="" loading="lazy" className="aspect-square w-full rounded-lg bg-viewer object-contain ring-2 ring-transparent transition group-hover:ring-ink-300" />
+                    <span className="mt-1.5 block truncate text-sm font-medium text-ink-900 group-hover:underline">{h.filename}</span>
+                    <span className="block truncate text-xs text-ink-500">{h.above_threshold.length ? h.above_threshold.join(" · ") : "No label at threshold"}</span>
+                  </Link>
+                </li>
+              ))}
+            </ul>
+          </section>
+        )}
+      </Container>
+    </>
+  );
+}
+
+function Hero({ status }: { status: ModelStatus | null }) {
+  const [heat, setHeat] = useState<string | null>(null);
+  const [score, setScore] = useState<number | null>(null);
+  const [imgOk, setImgOk] = useState(true);
+  useEffect(() => {
+    if (!status?.available) return;
+    let live = true;
+    const urls: string[] = [];
+    fetch(sampleGradcamOf(HERO.file, HERO.code)).then(async (r) => {
+      if (!r.ok) return;
+      const s = Number(r.headers.get("X-Model-Score"));
+      const m = await clearBackground(sampleImageOf(HERO.file), await r.blob());
+      urls.push(m.clean, m.full);
+      if (live) { setHeat(m.clean); setScore(Number.isFinite(s) ? s : null); }
+    }).catch(() => undefined);
+    return () => { live = false; urls.forEach((u) => URL.revokeObjectURL(u)); };
+  }, [status?.available]);
+
+  return (
+    <section className="relative overflow-hidden bg-viewer text-white">
+      <div className="pointer-events-none absolute -right-40 top-1/2 h-[720px] w-[720px] -translate-y-1/2 rounded-full bg-amber-600/10 blur-3xl" aria-hidden="true" />
+      <div className="relative mx-auto grid max-w-7xl items-center gap-10 px-4 py-12 sm:px-6 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.05fr)] lg:px-10 lg:py-14">
+        <div className="max-w-xl space-y-6">
+          <p className="eyebrow !text-amber-300">Multi-label retinal image analysis</p>
+          <h1 className="!text-4xl !leading-[1.05] !text-white sm:!text-5xl xl:!text-6xl">One photograph.<br />Forty-five model scores.</h1>
+          <p className="text-lg leading-8 text-ink-200">
+            RetinaCare scores each of 45 retinal labels separately in a fundus photograph, and shows which parts of the image raised each score.
+          </p>
+          <div className="flex flex-wrap items-center gap-4">
+            <Link to="/analysis" className="btn-primary !px-5 !py-3 !text-base">Analyse an image <Icon name="arrow" className="h-4 w-4" /></Link>
+            <Link to="/explain" className="text-sm font-medium text-ink-100 underline decoration-amber-400 underline-offset-4 hover:text-white">How the explanations work</Link>
+          </div>
+          {status && !status.available && <div className="max-w-md text-ink-900"><NotAvailable compact detail={status.reason} /></div>}
+        </div>
+
+        {imgOk && (
+          <figure className="mx-auto w-full max-w-[min(540px,calc(100vh-200px))]">
+            <div className="relative aspect-square">
+              <img src={sampleImageOf(HERO.file)} alt={`Validation image ${HERO.file}`} onError={() => setImgOk(false)}
+                   className="absolute inset-0 h-full w-full animate-fade object-contain mix-blend-lighten" />
+              {heat && <img src={heat} alt={`Grad-CAM map for ${HERO.code}, fading in and out`}
+                            className="absolute inset-0 h-full w-full object-contain opacity-60 motion-safe:animate-breathe" />}
+            </div>
+            <figcaption className="mt-3 text-xs leading-5 text-ink-400">
+              Validation image {HERO.file}, dataset labels DR, TSLN, LS. Grad-CAM for {HERO.name} ({HERO.code})
+              {score !== null && <>, model score <span className="num text-ink-100">{score.toFixed(2)}</span></>} from the {status?.is_frozen_final ? "final" : "served"} model.
+              {!heat && status?.available && " Loading the map…"}
+            </figcaption>
+          </figure>
+        )}
       </div>
-      <dl className="grid grid-cols-[auto_1fr] gap-x-4 gap-y-1.5">
-        {t && <>
-          <dt className="text-slate-500">Test split</dt>
-          <dd>macro PR-AUC <strong className="tabular-nums">{fmt(t.macro_pr_auc)}</strong> ({t.n_labels_all} labels), sample F1 {fmt(t.sample_f1)}</dd>
-        </>}
-        <dt className="text-slate-500">Validation split</dt>
-        <dd>{v ? <>macro PR-AUC <strong className="tabular-nums">{fmt(v.macro_pr_auc)}</strong> ({v.n_labels} labels), sample F1 {fmt(v.sample_f1)}</>
-          : <>macro PR-AUC <strong className="tabular-nums">{fmt(status.val_macro_pr_auc)}</strong></>}</dd>
-        {status.trained_at && <><dt className="text-slate-500">Trained</dt><dd>{status.trained_at.slice(0, 10)}</dd></>}
-      </dl>
-      <p className="text-xs text-slate-500">{t ? "Test scores come from one evaluation on unseen images, after every choice was fixed. Validation scores were used to choose the model, so they are optimistic."
-        : "Validation scores were used to choose the model, so they are optimistic. Test scores appear after the final evaluation."} Macro PR-AUC averages the labels that have at least one case in that split.</p>
-      {status.interim && <p className="text-xs text-slate-500">Used for the demo while the last experiments run; not yet the final choice.</p>}
+    </section>
+  );
+}
+
+const KEYS: [string, string, string][] = [
+  ["macro_pr_auc_supported", "Macro PR-AUC", "labels with 5+ test cases; our selection metric"],
+  ["sample_f1", "Sample F1", "how well each image's set of labels was recovered"],
+  ["exact_match", "Exact match", "images with every label right"],
+];
+
+const sgnRange = (c: CI) => `${sgn(c.low)} to ${sgn(c.high)}`;
+
+function KeyResults({ t }: { t: TestView }) {
+  const base = t.frozen.baseline_run_id, fin = t.frozen.final_run_id;
+  const diff = t.bootstrap.differences[`${fin} - ${base}`];
+  return (
+    <div className="grid gap-y-10 md:grid-cols-3">
+      {KEYS.map(([key, title, sub], i) => {
+        const e = testMetric(t, fin, key), b = testMetric(t, base, key);
+        const n = key === "macro_pr_auc_supported" ? t.models[fin].label_wise.macro_pr_auc_supported_n : null;
+        return (
+          <div key={key} className={`space-y-4 ${i > 0 ? "md:border-l md:border-paper-line md:pl-8" : ""} ${i < 2 ? "md:pr-8" : ""}`}>
+            <div>
+              <h3 className="font-display text-base">{title}</h3>
+              <p className="text-xs text-ink-500">{n ? `${n} ` : ""}{sub}</p>
+            </div>
+            <p className="num font-display text-6xl font-semibold leading-none tracking-tight text-ink-950">{f3(e.v)}</p>
+            <Bars final={e.v} base={b.v} />
+            <p className="text-xs leading-5 text-ink-600">
+              {e.ci && <>95% interval <span className="num">{f3(e.ci.low)}–{f3(e.ci.high)}</span>. </>}
+              {diff?.[key] && <>Difference from the baseline: <span className="num font-semibold text-ink-900">{sgnRange(diff[key])}</span>.</>}
+            </p>
+          </div>
+        );
+      })}
+      <p className="text-xs leading-5 text-ink-500 md:col-span-3">
+        Final model {fin.split("_")[0]}, baseline {base.split("_")[0]}. Measured once on unseen images, after every choice was fixed on validation.
+        The final model is not the best of the five on every measure; see Model Performance.
+      </p>
     </div>
   );
 }
 
-export default function Dashboard({ status, backendError }: { status: ModelStatus | null; backendError: string | null }) {
-  const ds = useApi(() => api.dataset());
-  const hist = useApi(() => api.history());
-  const [imgOk, setImgOk] = useState(true);
-  const o = ds.data?.overview;
-  const recent = (hist.data ?? []).slice(0, 3);
+function Bars({ final, base }: { final: number | null; base: number | null }) {
+  const row = (label: string, v: number | null, cls: string) => (
+    <div className="grid grid-cols-[4.5rem_minmax(0,1fr)_2.75rem] items-center gap-2 text-xs">
+      <span className="text-ink-600">{label}</span>
+      <span className="h-2 rounded-full bg-ink-100"><span className={`block h-2 origin-left animate-fill rounded-full ${cls}`} style={{ width: `${(v ?? 0) * 100}%` }} /></span>
+      <span className="num text-right text-ink-700">{f3(v)}</span>
+    </div>
+  );
+  return <div className="space-y-1.5">{row("Final", final, "bg-ink-900")}{row("Baseline", base, "bg-ink-300")}</div>;
+}
 
+function DataFacts({ o }: { o: any }) {
+  const pct = (a: number, b: number) => `${Math.round((100 * a) / b)}%`;
+  const facts: [string, string][] = [
+    [(o.n_images.train + o.n_images.val + o.n_images.test).toLocaleString(), `images, split ${o.n_images.train.toLocaleString()} / ${o.n_images.val} / ${o.n_images.test} as published`],
+    [String(o.num_labels), "labels, each with its own score and threshold"],
+    [pct(o.multi_label_images.train, o.n_images.train), "of training images have two or more labels"],
+    [pct(o.zero_label_images.train, o.n_images.train), "of training images have no label"],
+  ];
   return (
-    <>
-      {backendError && <ErrorState message={backendError} />}
-
-      <section className="overflow-hidden rounded-lg border border-slate-200 bg-white shadow-sm">
-        <div className="grid items-center gap-6 p-6 md:grid-cols-[1fr_auto] md:px-8 md:py-6">
-          <div className="space-y-4">
-            <p className="text-xs font-semibold uppercase tracking-wider text-accent-700">Multi-label retinal image analysis</p>
-            <h1 className="text-3xl">RetinaCare</h1>
-            <p className="max-w-xl text-base leading-7 text-slate-700">
-              RetinaCare gives a separate model score for each of 45 retinal labels in one fundus photograph,
-              and shows which parts of the image drove each score.
-            </p>
-            <Link to="/analysis" className="btn-primary">Analyse an image <Icon name="arrow" className="h-4 w-4" /></Link>
-          </div>
-          {imgOk && (
-            <figure className="mx-auto w-52 md:w-56">
-              <img src={sampleImageUrl} alt="Retinal fundus photograph from the training data" onError={() => setImgOk(false)}
-                   className="aspect-square w-full rounded-lg bg-slate-900 object-cover" />
-              <figcaption className="mt-2 text-xs leading-5 text-slate-500">
-                Training image from the RFMiD dataset (Pachade et al., 2021), as provided by MedIMeta
-                (Woerner et al., 2025). Labelled diabetic retinopathy in the dataset.
-              </figcaption>
-            </figure>
-          )}
+    <dl className="mt-10 grid grid-cols-2 gap-x-8 gap-y-6 border-t border-paper-line pt-8 lg:grid-cols-4">
+      {facts.map(([v, l]) => (
+        <div key={l}>
+          <dt className="sr-only">{l}</dt>
+          <dd className="num font-display text-3xl font-semibold text-ink-950">{v}</dd>
+          <dd className="mt-1 text-sm leading-5 text-ink-600">{l}</dd>
         </div>
-      </section>
-
-      <section aria-labelledby="how">
-        <h2 id="how" className="mb-3">How it works</h2>
-        <ol className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
-          {STEPS.map(([to, icon, title, text], i) => (
-            <li key={title}>
-              <Link to={to} className="flex h-full gap-3 rounded-lg border border-slate-200 bg-white p-4 shadow-sm hover:border-accent-200 hover:bg-accent-50">
-                <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-md bg-accent-50 text-accent-700">
-                  <Icon name={icon} />
-                </span>
-                <span>
-                  <span className="block text-sm font-semibold text-slate-900">{i + 1}. {title}</span>
-                  <span className="mt-0.5 block text-sm text-slate-600">{text}</span>
-                </span>
-              </Link>
-            </li>
-          ))}
-        </ol>
-      </section>
-
-      <div className="grid gap-6 lg:grid-cols-[1.4fr_1fr] [&>*]:min-w-0">
-        <Card title="The data" className="min-w-0">
-          {ds.loading ? <Loading /> : ds.error ? <ErrorState message={ds.error} onRetry={ds.retry} /> : !o ? (
-            <p className="muted">Dataset summary not available.</p>
-          ) : (
-            <div className="space-y-5">
-              <div className="grid grid-cols-2 gap-4 sm:grid-cols-4">
-                <Stat value={(o.n_images.train + o.n_images.val + o.n_images.test).toLocaleString()} label="images" />
-                <Stat value={o.num_labels} label="labels" />
-                <Stat value={pct(o.multi_label_images.train, o.n_images.train)} label="train images with 2+ labels" />
-                <Stat value={pct(o.zero_label_images.train, o.n_images.train)} label="train images with no label" />
-              </div>
-              <p className="text-sm text-slate-600">
-                Split into {o.n_images.train.toLocaleString()} training, {o.n_images.val} validation and {o.n_images.test} test
-                images, as published. Counts come from the dataset's own label files.
-              </p>
-              {ds.data?.labels && <LabelImbalance rows={ds.data.labels} />}
-            </div>
-          )}
-        </Card>
-
-        <div className="space-y-6">
-          <Card title="Model">
-            <ModelBox status={status} offline={!!backendError} />
-          </Card>
-          {hist.loading ? <Card title="Recent analyses"><Skeleton className="h-10 w-full" /></Card>
-            : recent.length > 0 && (
-              <Card title="Recent analyses" action={<Link to="/history" className="link text-sm">All</Link>}>
-                <ul className="divide-y divide-slate-100 text-sm">
-                  {recent.map((h) => (
-                    <li key={h.id} className="flex items-center justify-between gap-3 py-2">
-                      <span className="min-w-0">
-                        <span className="block text-slate-800">{h.created.slice(0, 16)}</span>
-                        <span className="block truncate text-xs text-slate-500">
-                          {h.above_threshold.length ? `At or above threshold: ${h.above_threshold.join(", ")}` : "No label at or above threshold"}
-                        </span>
-                      </span>
-                      <Link to={`/analysis?id=${h.id}`} className="link shrink-0">Open</Link>
-                    </li>
-                  ))}
-                </ul>
-              </Card>
-            )}
-        </div>
-      </div>
-    </>
+      ))}
+    </dl>
   );
 }
