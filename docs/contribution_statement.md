@@ -1,48 +1,36 @@
-# Contribution statement (TEMPLATE, to be filled in by Eiman and Fatima)
+# Contribution statement
 
-The CS320 course document asks for "a short contribution statement identifying the work performed
-by each group member" and says "All members are expected to understand the complete project".
+Taken from the final report (`P10_Multilabel_Retinal_Disease_Report.pdf`, section 7 "Individual
+Contributions"). The report has no "Work carried out" text; section 7 gives only the division of
+responsibilities planned in the proposal (Table 7), copied here as it stands.
 
-How to fill this in:
-- Write what each of you **actually did**, not what the proposal planned. The planned split (proposal
-  §7) is copied below only as a reminder; delete or change any line that did not happen that way.
-- Work done by the AI assistant is **not** listed under either name. It goes in the AI-use section,
-  taken from `docs/AI_USAGE.md` (e.g. "code for X written by Claude Code, reviewed and run by …").
-- Use verbs that match reality: designed, decided, wrote, ran, reviewed, tested, analysed, debugged.
+**Eiman Zahra (521627)**
+- AI model development: Dataset exploration and inspection of the MedIMeta structure; Analysis of
+  disease labels and the initial dataset exploration; Implementation of the CNN baseline (E0) in
+  PyTorch; Preprocessing, normalisation and data augmentation; Participation in DenseNet121
+  implementation and review of its training configuration; Preprocessing and augmentation
+  experiments (E1 → E2); Error analysis of baseline and proposed-model predictions.
+- Web application (RetinaCare): Dashboard; Frontend image upload and preview; Report generation
+  module; Analysis history module; FastAPI backend structure and database connectivity; Integration
+  of the trained model with the backend for prediction.
 
----
+**Fatima Ahmad (508587)**
+- AI model development: Study of the multi-label task and the label distribution; Support in
+  implementing and testing the CNN baseline; Implementation of the DenseNet121 transfer-learning
+  model (E1); Class-weighted BCE and focal loss experiments (E3, E4); Model evaluation: macro/micro
+  F1, per-label precision, recall, F1, ROC-AUC, PR-AUC; Model comparison and label-wise performance
+  analysis; Grad-CAM investigation and implementation.
+- Web application (RetinaCare): Image-analysis results interface; Frontend components for
+  multi-label prediction scores; Explainable AI module; Grad-CAM integration into the application;
+  Eye Health Learning Center; Backend integration support, testing and debugging.
 
-## Eiman Zahra (CMS 521627)
-Planned in the proposal (§7.1): dataset exploration; baseline CNN; preprocessing and augmentation;
-augmentation experiments; DenseNet121 review; error analysis of baseline and proposed model;
-dashboard; upload/preview UI; reports; history; FastAPI backend; model integration.
+**Joint work (both):** Model training and experiments; baseline vs DenseNet121 comparison;
+evaluation of the learning strategies; integration and testing of the complete model and
+application; debugging and reproducibility; technical report, presentation, demonstration and viva.
 
-What I actually did:
-- Model development: …
-- Experiments run (which E0–E4, where): …
-- Evaluation / analysis: …
-- Web application: …
-- Report and presentation: …
+(Report: "Table 7. Division of responsibilities planned in the proposal.")
 
-## Fatima Ahmad (CMS 508587)
-Planned in the proposal (§7.2): label-distribution analysis; baseline testing; DenseNet121;
-weighted BCE and focal loss; evaluation metrics; model comparisons and label-wise analysis;
-Grad-CAM; analysis results UI; prediction-score components; Explainable AI module; Learning
-Center; backend integration testing.
-
-What I actually did:
-- Model development: …
-- Experiments run (which E0–E4, where): …
-- Evaluation / analysis: …
-- Web application: …
-- Report and presentation: …
-
-## Joint work
-- Decisions taken together (e.g. augmentation choice, final model, thresholds rule): …
-- Reviewed each other's parts: …
-
-## Use of AI tools (summary of docs/AI_USAGE.md)
-- Code: …
-- Report writing: …
-- Other (planning, debugging, looking up references): …
-- How we checked AI-written code and text: …
+## Use of AI tools
+From the report's "Declaration of AI tool use": "Code: Claude Code was used as a coding assistant
+for parts of the implementation, and the AI-usage log is kept in the project repository." The log is
+`docs/AI_USAGE.md`.

@@ -28,11 +28,47 @@ did, so authorship is clear. It is updated as work continues.
 | 2026-12-19 | Test evaluation + analysis | At the students' request: added F1 at 0.5, a comparison table and the planned paired comparisons to `scripts/evaluate_test.py` (tested on fake data), fixed a test import problem, ran the one test evaluation, ran the E3 error analysis and Grad-CAM figures, wrote the weight-randomisation check (`src/retinacare/explain/sanity.py`), showed test scores in the app, and filled `docs/report_material.md` with the saved numbers (notes for the students' report, not the report text). |
 | 2026-12-19 | Docs + submission | Drafted the README results section, `docs/demo_script.md` and `docs/viva_guide.md` (practice notes; answers to be given in the students' own words), investigated the intermittent test failure (logs in `docs/test_logs/`), checked the demo end to end, and assembled the submission folder. |
 | 2026-12-19 | Web app (redesign) | At the students' request, redesigned all six pages of the frontend (tagged `ui-v1` before): bundled fonts, a compare slider and "Show full map" switch for Grad-CAM, a "Try a sample" row of validation images chosen by a fixed rule from E3's saved validation predictions (`scripts/pick_demo_samples.py`), low-reliability marks, test-first Model Performance charts, History search and delete confirmation, a two-page report with the full Grad-CAM map. Added small read-only endpoints (samples, heat-only Grad-CAM layer, Learning Center training images) with tests. No model, threshold, result or evaluation code was changed; checked that the scores for 002088 and 001920 did not change, ran all tests, and checked the pages at laptop, projector and phone widths, contrast, keyboard use, loading, empty and error states, and the printed report. Screenshots in `docs/screenshots/`. |
-| 2026-12-19 | Final report | Claude drafted the final technical report (`RetinaCare_Project_Report`) from `docs/report_material.md`; Eiman and Fatima reviewed and edited it. |
+| 2026-12-19 | App fixes + GitHub | Added the app favicon and the note for Grad-CAM maps of labels below their threshold (Explain page and printed report); checked the whole git history before the first push to the students' private GitHub repo, committed the small run records, stopped tracking the course PDFs. |
+| 2026-12-19 | Final report | Claude drafted the final technical report from `docs/report_material.md`; Eiman and Fatima reviewed and edited it. The submitted version is `P10_Multilabel_Retinal_Disease_Report.pdf` (9 pages). Claude checked its numbers against the saved results and built the submission folder. |
+
+## The report's own declaration
+Copied from the final report (`P10_Multilabel_Retinal_Disease_Report.pdf`, "Declaration of AI tool use"):
+
+> Code: Claude Code was used as a coding assistant for parts of the implementation, and the AI-usage
+> log is kept in the project repository.
+
+This file is that log. The table above records each piece of work in detail, including the drafting
+of the report.
 
 ## What the students did
-Written by Eiman and Fatima themselves, not by the assistant. To be completed by the students:
-decisions approved, Colab runs executed, results reviewed, Claude's draft of the final report reviewed and edited.
+The report has no "Work carried out" text. Its section 7 gives only the division of responsibilities
+planned in the proposal (Table 7), copied here as it stands:
+
+**Eiman Zahra (521627)**
+- AI model development: Dataset exploration and inspection of the MedIMeta structure; Analysis of
+  disease labels and the initial dataset exploration; Implementation of the CNN baseline (E0) in
+  PyTorch; Preprocessing, normalisation and data augmentation; Participation in DenseNet121
+  implementation and review of its training configuration; Preprocessing and augmentation
+  experiments (E1 → E2); Error analysis of baseline and proposed-model predictions.
+- Web application (RetinaCare): Dashboard; Frontend image upload and preview; Report generation
+  module; Analysis history module; FastAPI backend structure and database connectivity; Integration
+  of the trained model with the backend for prediction.
+
+**Fatima Ahmad (508587)**
+- AI model development: Study of the multi-label task and the label distribution; Support in
+  implementing and testing the CNN baseline; Implementation of the DenseNet121 transfer-learning
+  model (E1); Class-weighted BCE and focal loss experiments (E3, E4); Model evaluation: macro/micro
+  F1, per-label precision, recall, F1, ROC-AUC, PR-AUC; Model comparison and label-wise performance
+  analysis; Grad-CAM investigation and implementation.
+- Web application (RetinaCare): Image-analysis results interface; Frontend components for
+  multi-label prediction scores; Explainable AI module; Grad-CAM integration into the application;
+  Eye Health Learning Center; Backend integration support, testing and debugging.
+
+**Joint work (both):** Model training and experiments; baseline vs DenseNet121 comparison;
+evaluation of the learning strategies; integration and testing of the complete model and
+application; debugging and reproducibility; technical report, presentation, demonstration and viva.
+
+(Report: "Table 7. Division of responsibilities planned in the proposal.")
 
 ## What the assistant did not do
 - It did not run any experiment whose results are reported; GPU training runs on the students' Colab.
