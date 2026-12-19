@@ -73,5 +73,5 @@ checkpoints), `backend/` (FastAPI), `frontend/` (React+Vite+TS+Tailwind), `docs/
       Served model: RETINACARE_RUN or configs/frozen.yaml final_run_id, needs best.pt + matching
       results/thresholds/<id>.json; smoke only with RETINACARE_ALLOW_SMOKE=1 (red banner).
 - [x] App serves the frozen final model E3 by default (no env var); RETINACARE_RUN=<id> serves another run as "interim"
-- [ ] demo_script
-- [ ] Docs: README results section, demo_script, viva_guide (last)
+- [x] demo_script (docs/demo_script.md), demo checked 2026-12-19
+- [x] Docs: README with results, demo_script, viva_guide. Submission folder: see README

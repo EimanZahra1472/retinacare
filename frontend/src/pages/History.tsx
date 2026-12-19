@@ -24,7 +24,7 @@ export default function History() {
             {items.data!.map((h) => (
               <li key={h.id} className="flex flex-col gap-2 py-3 sm:flex-row sm:items-center sm:justify-between">
                 <div className="min-w-0 text-sm">
-                  <p className="font-medium text-slate-900">{h.created.slice(0, 16)}
+                  <p className="font-medium text-slate-900"><span className="break-all">{h.filename}</span> <span className="font-normal text-slate-500">· {h.created.slice(0, 16)}</span>
                     {h.smoke && <span className="ml-2 text-xs font-semibold text-red-700">test model</span>}</p>
                   <p className="text-slate-600">{h.above_threshold.length ? `At or above threshold: ${h.above_threshold.join(", ")}` : "No label at or above threshold"}</p>
                   <p className="text-xs text-slate-500">{runName(h.run_id)}</p>

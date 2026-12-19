@@ -4,6 +4,28 @@ CS320 Artificial Neural Networks & Deep Learning (NUST SEECS, Fall 2026) project
 and Fatima Ahmad. **Academic and educational use only. Not a diagnosis.**
 
 Dataset: MedIMeta `fundus` (derived from RFMiD), 3,200 images (1,920 / 640 / 640), 45 labels.
+Task: one image can carry several of the 45 labels, so the model gives each label its own score
+(sigmoid per label) and its own threshold.
+
+## Results (test split, 640 images, evaluated once)
+Final model **E3**: DenseNet121 (ImageNet weights) + mild augmentation + weighted BCE, chosen on
+validation before the test run. All numbers from `results/test/test_comparison.csv` and
+`results/test/test_metrics.json`; 95% bootstrap intervals in brackets.
+
+| Run | What changes | Macro PR-AUC, 36 labels | Macro PR-AUC, 19 labels with 5+ cases | Sample F1 | Exact match |
+|---|---|---|---|---|---|
+| E0 | course baseline CNN | 0.077 | 0.130 [0.114, 0.158] | 0.215 | 0.073 |
+| E1 | DenseNet121, pretrained | 0.350 | 0.558 [0.473, 0.618] | 0.618 | 0.438 |
+| E2 | E1 + augmentation | 0.395 | 0.618 [0.522, 0.668] | 0.657 | 0.494 |
+| **E3** | E2 + weighted BCE (final) | 0.370 | 0.606 [0.508, 0.657] | 0.675 | 0.505 |
+| E4 | E2 + focal loss | 0.391 | 0.618 [0.519, 0.667] | 0.639 | 0.430 |
+
+- E3 vs the baseline: paired 95% interval of the difference in macro PR-AUC (5+) +0.383 to +0.515.
+- Weighted BCE vs plain BCE (E3 − E2): −0.044 to +0.020, includes 0. E3 won on validation by the
+  pre-set rule but is not the best on test; the difference is within noise. Nothing was changed
+  after the test run.
+- Full tables, multi-label (P10) evidence, error analysis and limitations: `docs/report_material.md`.
+  Decisions with dates: `docs/decisions.md`. AI use: `docs/AI_USAGE.md`.
 
 ## Setup (laptop, CPU)
 ```
@@ -28,7 +50,11 @@ images, which is enough for the tests.
    (thresholds tuned on val, label-wise and image-level multi-label metrics, figures in `results/val/`).
 3. Record decisions in `docs/decisions.md`; fill and commit `configs/frozen.yaml` and `results/thresholds/`.
 4. Test, once: `python scripts/evaluate_test.py --data-root data/fundus` → `results/test/`.
-5. Error analysis and Grad-CAM: `scripts/error_analysis.py`, `scripts/gradcam_figures.py`.
+   Done on 2026-12-19; the script refuses to run a second time.
+5. Error analysis and Grad-CAM: `scripts/error_analysis.py`, `scripts/gradcam_figures.py`,
+   `scripts/gradcam_sanity.py` (weight-randomisation check).
+
+Tests: `.venv\Scripts\python -m pytest -q`. Known issue: see the end of this file.
 
 ## Run the app (laptop)
 One-time setup:
@@ -41,12 +67,25 @@ Start (two terminals, from the repo root):
 .venv\Scripts\python -m uvicorn backend.app.main:app --port 8000
 cd frontend && npm run dev
 ```
-Open http://localhost:5173 . Until a trained model is chosen, model pages say "Not available yet".
-To serve a model: run `scripts/evaluate_val.py` (writes its thresholds), then either set
-`configs/frozen.yaml` (final model) or, for a demo before that, start the backend with
-`set RETINACARE_RUN=E1_densenet_bce` (PowerShell: `$env:RETINACARE_RUN="E1_densenet_bce"`).
+Open http://localhost:5173 . The backend serves the frozen final model (E3) from
+`configs/frozen.yaml`; it needs `runs/E3_densenet_weighted_bce/checkpoints/best.pt` (not in git;
+in the submission folder) and `results/thresholds/E3_densenet_weighted_bce.json`. Without the
+checkpoint, model pages say "Not available yet". Another run can be served for comparison with
+`$env:RETINACARE_RUN="E2_densenet_aug_bce"` (shown as "interim model").
+Reports open as a printable page; use the browser's Print → Save as PDF.
 History and uploaded images stay on this computer in `backend/storage/` (not in git).
 
 ## Status
-Training, evaluation and the web app are in progress. The results table will be filled from saved
-run files. Not run yet.
+Complete: training (E0–E4), validation evaluation, frozen choices, the one test evaluation, error
+analysis, Grad-CAM and its sanity check, the web app with six modules. Not done (scope agreed
+2026-12-19): extra seeds and experiment E5.
+
+## Known issue
+Intermittent test failure, not identified. The full test suite failed with one test twice in about
+30 local runs on 2026-12-19, both times while the app server was running; the failing test's name
+was not captured. A 15-minute investigation (`docs/test_logs/`: 6 runs while the server handled
+analysis requests, and 4 runs with two suites in parallel) passed every time (58 of 58). Two other
+failures that day were found and fixed: a backend test that read the real `configs/frozen.yaml`
+(now isolated with `RETINACARE_FROZEN`), and a test that imported another test module, which broke
+on Colab (helper moved to `tests/conftest.py`). If it happens again, run
+`.venv\Scripts\python -m pytest -v -rf` and keep the output.
