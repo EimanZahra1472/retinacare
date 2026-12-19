@@ -19,7 +19,7 @@ from PIL import Image
 
 from retinacare.data.labels import full_name
 from retinacare.data.preprocessing import IMAGENET_MEAN, IMAGENET_STD, preprocess_image, to_model_pil
-from retinacare.explain.gradcam import GradCAM, overlay
+from retinacare.explain.gradcam import GradCAM, heatmap_rgb, overlay
 from retinacare.models import build_model
 
 from .settings import Settings
@@ -151,7 +151,8 @@ class ModelService:
                  "above_threshold": bool(s >= t)}
                 for c, s, t in zip(self.codes, scores, self.thresholds)]
 
-    def gradcam_png(self, data: bytes, code: str) -> tuple[bytes, float]:
+    def gradcam_png(self, data: bytes, code: str, heat_only: bool = False) -> tuple[bytes, float]:
+        """Grad-CAM overlay (default), or with heat_only the colour map alone for client-side blending."""
         if not self.status.available:
             raise RuntimeError(self.status.reason)
         if code not in self.codes:
@@ -164,5 +165,5 @@ class ModelService:
         std = np.array(IMAGENET_STD)[:, None, None]
         img = ((x[0].numpy() * std + mean).clip(0, 1).transpose(1, 2, 0) * 255).astype(np.uint8)
         buf = io.BytesIO()
-        Image.fromarray(overlay(img, cam)).save(buf, format="PNG")
+        Image.fromarray(heatmap_rgb(cam) if heat_only else overlay(img, cam)).save(buf, format="PNG")
         return buf.getvalue(), float(1 / (1 + np.exp(-logit)))

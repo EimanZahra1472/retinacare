@@ -87,6 +87,9 @@ def test_analyze_gradcam_report_history(env):
         g = c.get(f"/api/analyses/{a['id']}/gradcam/DR")
         assert g.status_code == 200 and g.headers["content-type"] == "image/png"
         assert abs(float(g.headers["x-model-score"]) - a["results"][0]["score"]) < 1e-4
+        h = c.get(f"/api/analyses/{a['id']}/gradcam/DR?layer=heat")
+        assert h.status_code == 200 and Image.open(io.BytesIO(h.content)).size == (224, 224)
+        assert h.headers["x-model-score"] == g.headers["x-model-score"] and h.content != g.content
         assert c.get(f"/api/analyses/{a['id']}/gradcam/XYZ").status_code == 404
         rep = c.get(f"/api/analyses/{a['id']}/report").text
         assert "Academic and educational use only. Not a diagnosis." in rep and "E1_fake" in rep

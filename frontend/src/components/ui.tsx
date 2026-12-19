@@ -1,15 +1,21 @@
 import { ReactNode } from "react";
+import { Link } from "react-router-dom";
 import { DISCLAIMER, ModelStatus } from "../api";
 import Icon from "./Icon";
 
+export function Container({ children, className = "" }: { children: ReactNode; className?: string }) {
+  return <div className={`mx-auto w-full max-w-7xl px-4 sm:px-6 lg:px-10 ${className}`}>{children}</div>;
+}
+
+/** A light content section: title on top, no shadow, no nested boxes. */
 export function Card({ title, action, children, className = "" }: {
   title?: ReactNode; action?: ReactNode; children: ReactNode; className?: string;
 }) {
   return (
-    <section className={`rounded-lg border border-slate-200 bg-white p-5 shadow-sm ${className}`}>
+    <section className={`rounded-xl border border-paper-line bg-white p-5 sm:p-6 ${className}`}>
       {(title || action) && (
         <div className="mb-4 flex items-center justify-between gap-3">
-          {title && <h2>{title}</h2>}
+          {title && <h2 className="!text-lg">{title}</h2>}
           {action}
         </div>
       )}
@@ -18,29 +24,50 @@ export function Card({ title, action, children, className = "" }: {
   );
 }
 
-export function PageHeader({ title, intro }: { title: string; intro?: ReactNode }) {
+export function PageHeader({ eyebrow, title, intro, children }: { eyebrow?: string; title: string; intro?: ReactNode; children?: ReactNode }) {
   return (
-    <header className="space-y-2">
-      <h1>{title}</h1>
-      {intro && <p className="max-w-3xl text-sm leading-6 text-slate-600">{intro}</p>}
+    <header className="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
+      <div className="space-y-2">
+        {eyebrow && <p className="eyebrow">{eyebrow}</p>}
+        <h1>{title}</h1>
+        {intro && <p className="max-w-2xl text-[15px] leading-7 text-ink-600">{intro}</p>}
+      </div>
+      {children}
     </header>
   );
 }
 
-/** Compact academic-use note for the analysis and explanation pages. */
-export function Disclaimer() {
+/** The full academic-use notice. The app shell shows it exactly once on every page. */
+export function Notice() {
   return (
-    <p role="note" className="flex items-start gap-2 rounded-md border border-slate-200 bg-slate-100 px-3 py-2 text-sm text-slate-700">
-      <Icon name="info" className="mt-0.5 h-4 w-4 shrink-0 text-slate-500" />
-      <span><strong className="font-semibold">{DISCLAIMER}</strong> The numbers are model scores, not findings. No treatment advice is given.</span>
+    <p role="note" className="flex items-center justify-center gap-2 border-b border-paper-line bg-paper-2 px-4 py-2 text-center text-xs text-ink-700">
+      <Icon name="info" className="h-3.5 w-3.5 shrink-0 text-ink-500" />
+      <span><strong className="font-semibold text-ink-900">{DISCLAIMER}</strong> The numbers are model scores, not findings. No treatment advice is given.</span>
     </p>
   );
 }
 
-/** Shown in place of model output while no trained model is served. Plain wording; details on hover. */
+/** Kept for old call sites: the notice is now shown once by the app shell, so this renders nothing. */
+export function Disclaimer() {
+  return null;
+}
+
+/** One line about the served model, with a link to the full numbers. */
+export function ModelSummary({ status, dark = false }: { status: ModelStatus | null; dark?: boolean }) {
+  if (!status?.available || status.smoke) return null;
+  const tag = status.is_frozen_final ? "Final model" : "Interim model";
+  return (
+    <p className={`text-xs ${dark ? "text-ink-300" : "text-ink-600"}`}>
+      <span className="font-semibold">{tag}:</span> {runName(status.run_id)}
+      {status.interim && " (may differ from the final model)"}
+      {" · "}<Link to="/performance" className={dark ? "font-medium text-ink-100 underline decoration-amber-400 underline-offset-2" : "link"}>Details</Link>
+    </p>
+  );
+}
+
 export function NotAvailable({ detail, compact = false }: { detail?: string; compact?: boolean }) {
   return (
-    <div title={detail} className={`flex items-start gap-3 rounded-md border border-dashed border-slate-300 bg-slate-50 ${compact ? "p-3" : "p-4"}`}>
+    <div title={detail} className={`flex items-start gap-3 rounded-lg border border-dashed border-ink-200 bg-white ${compact ? "p-3" : "p-4"}`}>
       <Icon name="clock" className="mt-0.5 h-5 w-5 shrink-0 text-slate-500" />
       <div>
         <p className="text-sm font-semibold text-slate-800">Not available yet</p>
@@ -56,7 +83,7 @@ export function NotRunYet({ what }: { what: string }) {
 
 export function ErrorState({ message, onRetry }: { message: string; onRetry?: () => void }) {
   return (
-    <div role="alert" className="flex items-start gap-3 rounded-md border border-red-200 bg-red-50 p-3 text-sm text-red-900">
+    <div role="alert" className="flex items-start gap-3 rounded-lg border border-red-200 bg-red-50 p-3 text-sm text-red-900">
       <Icon name="alert" className="mt-0.5 h-5 w-5 shrink-0" />
       <div className="flex-1">{message}</div>
       {onRetry && <button onClick={onRetry} className="font-semibold underline">Try again</button>}
@@ -65,7 +92,7 @@ export function ErrorState({ message, onRetry }: { message: string; onRetry?: ()
 }
 
 export function Skeleton({ className = "h-4 w-full" }: { className?: string }) {
-  return <div className={`animate-pulse rounded bg-slate-200 ${className}`} aria-hidden="true" />;
+  return <div className={`animate-pulse rounded bg-ink-100 ${className}`} aria-hidden="true" />;
 }
 
 export function Loading({ lines = 3 }: { lines?: number }) {

@@ -107,7 +107,7 @@ def analysis_image(aid: str):
 
 
 @app.get("/api/analyses/{aid}/gradcam/{code}")
-def gradcam(aid: str, code: str):
+def gradcam(aid: str, code: str, layer: str = "overlay"):
     m = _require_model()
     a = state["store"].get(aid)
     data = state["store"].image_bytes(aid)
@@ -117,7 +117,7 @@ def gradcam(aid: str, code: str):
         raise HTTPException(409, detail=f"This analysis was made with {a['run_id']}; the served model is now "
                                         f"{m.status.run_id}. Analyse the image again to explain it.")
     try:
-        png, score = m.gradcam_png(data, code)
+        png, score = m.gradcam_png(data, code, heat_only=(layer == "heat"))
     except KeyError:
         raise HTTPException(404, detail=f"Unknown label {code}.")
     return Response(png, media_type="image/png", headers={"X-Model-Score": f"{score:.6f}"})
