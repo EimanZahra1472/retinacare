@@ -142,8 +142,8 @@ bootstrap CI (1,000 resamples, seed 0).
 
 | Metric | E0 | E1 | E2 | **E3 (final)** | E4 |
 |---|---|---|---|---|---|
-| Macro PR-AUC, 36 labels | 0.077 | 0.350 | 0.395 | 0.370 | 0.391 |
-| Macro PR-AUC, 19 labels 5+ | 0.130 [0.114, 0.158] | 0.558 | 0.618 | 0.606 [0.508, 0.657] | 0.618 |
+| Macro PR-AUC, 36 labels (selection metric; no CI, see below) | 0.077 | 0.350 | 0.395 | 0.370 | 0.391 |
+| Macro PR-AUC, 19 labels 5+ | 0.130 [0.114, 0.158] | 0.558 [0.473, 0.618] | 0.618 [0.522, 0.668] | 0.606 [0.508, 0.657] | 0.618 [0.519, 0.667] |
 | Macro ROC-AUC, 5+ | 0.679 | 0.925 | 0.938 | 0.933 [0.885, 0.945] | 0.928 |
 | Macro F1, 5+ (tuned thresholds) | 0.135 | 0.510 | 0.561 | 0.563 [0.442, 0.594] | 0.579 |
 | Macro F1, 5+, threshold 0.5 | 0.025 | 0.384 | 0.442 | 0.493 | 0.433 |
@@ -157,10 +157,26 @@ bootstrap CI (1,000 resamples, seed 0).
 Trivial reference (train prevalence as score): macro PR-AUC 0.029 (36 labels), 0.052 (5+),
 ROC-AUC 0.5.
 
-Note on the "36 labels" macro PR-AUC CI: in a bootstrap resample, labels with only 1–4 test
-cases often drop out (no case drawn) and are left out of that resample's mean. Those rare labels
-pull E3's full-sample value down, so its resampled values sit mostly above it (E3: 0.370, CI
-0.367–0.475). Use the 5+ version for intervals; it is the more stable one.
+**Test macro PR-AUC two ways** (from `results/test/<run>_per_label.csv`; mean of per-label PR-AUC):
+
+| Run | All 36 labels with ≥ 1 test case (selection metric) | 19 labels with ≥ 5 cases [95% CI] | The other 17 labels (1–4 cases, 40 cases in total) |
+|---|---|---|---|
+| E0 | 0.077 | 0.130 [0.114, 0.158] | 0.018 |
+| E1 | 0.350 | 0.558 [0.473, 0.618] | 0.118 |
+| E2 | 0.395 | 0.618 [0.522, 0.668] | 0.145 |
+| **E3** | **0.370** | **0.606 [0.508, 0.657]** | 0.107 |
+| E4 | 0.391 | 0.618 [0.519, 0.667] | 0.137 |
+
+Why they differ: the 36-label mean is our selection metric (on val it averaged the 39 labels with a
+val case). It includes 17 labels that have only 1–4 test cases. Their PR-AUC is very low (E3:
+0.107 on average; 0 to 0.39 per label) and very unstable: with 1 case, PR-AUC is decided by where
+one image ranks. So the 36-label mean is pulled down and moves with a handful of images. The
+19-label (5+) mean is more stable and is the version we give intervals for.
+
+Why we do not give intervals for the 36-label mean: in a bootstrap resample, a label with 1–4 test
+cases often has no case drawn and is then left out of that resample's mean. Its low value drops
+out, so the resampled means sit above the full-sample value (E3: 0.370, but the resampled 95% range
+is 0.367–0.475). That interval would be misleading; use the 5+ intervals.
 
 **Paired differences on test** (second minus first; planned in `configs/frozen.yaml` before the run):
 
