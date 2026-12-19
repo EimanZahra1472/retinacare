@@ -36,7 +36,7 @@ loss is the only change (E3 weighted BCE, E4 focal loss); every other setting eq
 Evidence (validation split only, read from `runs/<id>/status.json`; all three runs trained on Colab T4
 from code commit 712b7d7, clean tree, seed 42, one seed each):
 
-| Run | Change from previous | Best epoch / epochs run | Best val macro PR-AUC |
+| Run | Change from previous | Best epoch (counted from 0) / epochs run | Best val macro PR-AUC |
 |---|---|---|---|
 | E0_baseline_cnn | course baseline | 17 / 20 | 0.0853 |
 | E1_densenet_bce | DenseNet121, ImageNet weights | 11 / 18 (early stop) | 0.3368 |
@@ -59,7 +59,7 @@ All five runs finished on Colab T4, seed 42, one seed each. E0–E2 from commit 
 ee288d7; between the two commits only the E3/E4 config files changed (`git diff 712b7d7 ee288d7`).
 E3 and E4 differ from E2 only in the loss (checked on the saved run configs).
 
-| Run | Loss | Best epoch / epochs run | Val macro PR-AUC (39 labels with a val case) |
+| Run | Loss | Best epoch (counted from 0) / epochs run | Val macro PR-AUC (39 labels with a val case) |
 |---|---|---|---|
 | E0_baseline_cnn | BCE | 17 / 20 | 0.0853 |
 | E1_densenet_bce | BCE | 11 / 18 | 0.3368 |
@@ -82,8 +82,8 @@ exact match [-0.038, +0.027]. Every interval includes 0: on validation, weighted
 better than plain BCE. The choice follows the pre-set rule; the report must say the gain is uncertain.
 
 **Limitations to report:**
-- **E3's best epoch was its last one (epoch 29 of 0–29, the 30-epoch cap).** Its val macro PR-AUC was
-  still rising (0.3915 at epoch 28, 0.3987 at 29), so a longer run might have scored higher. Not
+- **E3's best epoch was its last one (the last of 30 epochs, the cap set in the config).** Its val macro PR-AUC was
+  still rising (0.3915 in the second-to-last epoch, 0.3987 in the last), so a longer run might have scored higher. Not
   retrained, by decision, to keep the plan and the one-change-at-a-time comparison.
 - One seed per experiment (extra seeds and E5 not done).
 - Validation chose the epochs, the thresholds and the final model, so all validation numbers are

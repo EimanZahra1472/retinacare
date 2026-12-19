@@ -1,0 +1,44 @@
+{
+  "run_id": "E3_densenet_weighted_bce",
+  "split": "val",
+  "n_images": 24,
+  "seed": 0,
+  "method": "cascading model-parameter randomisation (Adebayo et al., 2018); Spearman rank correlation with the trained model's Grad-CAM map",
+  "steps": [
+    {
+      "step": "classifier",
+      "mean_similarity": 0.5496058520418655,
+      "n_valid": 24,
+      "n_all_zero": 0,
+      "median_similarity": 0.6730297396258358
+    },
+    {
+      "step": "+ dense block 4",
+      "mean_similarity": 0.07018266694496171,
+      "n_valid": 24,
+      "n_all_zero": 0,
+      "median_similarity": -0.0028652317702141062
+    },
+    {
+      "step": "+ dense block 3",
+      "mean_similarity": 0.052040352605150074,
+      "n_valid": 22,
+      "n_all_zero": 2,
+      "median_similarity": 0.051729563327801195
+    },
+    {
+      "step": "+ dense block 2",
+      "mean_similarity": 0.06480598545879149,
+      "n_valid": 16,
+      "n_all_zero": 8,
+      "median_similarity": 0.006742829484632012
+    },
+    {
+      "step": "+ block 1 and stem = all",
+      "mean_similarity": -0.3366197644410933,
+      "n_valid": 20,
+      "n_all_zero": 4,
+      "median_similarity": -0.40134959060612474
+    }
+  ]
+}

@@ -1,0 +1,101 @@
+{
+  "run_id": "E3_densenet_weighted_bce",
+  "split": "test",
+  "note": "test: frozen val-tuned thresholds",
+  "n_images": 640,
+  "false_positives": 306,
+  "false_negatives": 239,
+  "labels_with_positives_never_predicted": [
+    "ST",
+    "RP",
+    "CWS",
+    "CB",
+    "PRH",
+    "HR",
+    "TD",
+    "CME",
+    "CF",
+    "CL"
+  ],
+  "supported_labels_lowest_f1": [
+    {
+      "label": "ERM",
+      "support": 5,
+      "f1": 0.2222222222222222
+    },
+    {
+      "label": "CRS",
+      "support": 11,
+      "f1": 0.3076923076923077
+    },
+    {
+      "label": "LS",
+      "support": 15,
+      "f1": 0.3333333333333333
+    },
+    {
+      "label": "RT",
+      "support": 5,
+      "f1": 0.3333333333333333
+    },
+    {
+      "label": "ODP",
+      "support": 24,
+      "f1": 0.358974358974359
+    }
+  ],
+  "normal_images": 134,
+  "normal_images_flagged": 13,
+  "top_missed_vs_predicted": [
+    {
+      "missed": "DR",
+      "predicted": "TSLN",
+      "images": 8
+    },
+    {
+      "missed": "ODC",
+      "predicted": "MH",
+      "images": 7
+    },
+    {
+      "missed": "DR",
+      "predicted": "MH",
+      "images": 7
+    },
+    {
+      "missed": "DR",
+      "predicted": "DN",
+      "images": 7
+    },
+    {
+      "missed": "DN",
+      "predicted": "MH",
+      "images": 6
+    },
+    {
+      "missed": "CSR",
+      "predicted": "DN",
+      "images": 5
+    },
+    {
+      "missed": "ODP",
+      "predicted": "ODC",
+      "images": 4
+    },
+    {
+      "missed": "ODP",
+      "predicted": "MH",
+      "images": 4
+    },
+    {
+      "missed": "BRVO",
+      "predicted": "MH",
+      "images": 4
+    },
+    {
+      "missed": "LS",
+      "predicted": "MH",
+      "images": 4
+    }
+  ]
+}
