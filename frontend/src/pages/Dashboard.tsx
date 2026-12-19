@@ -26,7 +26,7 @@ export default function Dashboard({ status, backendError }: { status: ModelStatu
         <section aria-labelledby="results-h" className="space-y-6">
           <div className="flex flex-col gap-2 sm:flex-row sm:items-end sm:justify-between">
             <div className="space-y-2">
-              <p className="eyebrow">Test split · {test ? `${test.n_images} images, measured once` : "not run yet"}</p>
+              <p className="eyebrow">Test split{test ? ` · ${test.n_images} images, measured once` : !perf.loading && !perf.error ? " · not run yet" : ""}</p>
               <h2 id="results-h">Final model against the course baseline</h2>
             </div>
             <Link to="/performance" className="link shrink-0 text-sm">All five models and intervals</Link>
@@ -106,7 +106,7 @@ function Hero({ status }: { status: ModelStatus | null }) {
               <img src={sampleImageOf(HERO.file)} alt={`Validation image ${HERO.file}`} onError={() => setImgOk(false)}
                    className="absolute inset-0 h-full w-full animate-fade object-contain mix-blend-lighten" />
               {heat && <img src={heat} alt={`Grad-CAM map for ${HERO.code}, fading in and out`}
-                            className="absolute inset-0 h-full w-full object-contain opacity-60 motion-safe:animate-breathe" />}
+                            className="absolute inset-0 h-full w-full object-contain opacity-50 motion-safe:animate-breathe" />}
             </div>
             <figcaption className="mt-3 text-xs leading-5 text-ink-400">
               Validation image {HERO.file}, dataset labels DR, TSLN, LS. Grad-CAM for {HERO.name} ({HERO.code})
@@ -167,7 +167,7 @@ function Bars({ final, base }: { final: number | null; base: number | null }) {
       <span className="num text-right text-ink-700">{f3(v)}</span>
     </div>
   );
-  return <div className="space-y-1.5">{row("Final", final, "bg-ink-900")}{row("Baseline", base, "bg-ink-300")}</div>;
+  return <div className="space-y-1.5">{row("Final", final, "bg-ink-900")}{row("Baseline", base, "bg-ink-500")}</div>;
 }
 
 function DataFacts({ o }: { o: any }) {

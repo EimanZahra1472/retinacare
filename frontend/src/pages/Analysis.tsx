@@ -8,7 +8,7 @@ import { useApi } from "../useApi";
 
 const ACCEPT = "image/jpeg,image/png,image/tiff,image/bmp,image/webp";
 
-export default function Analysis({ status }: { status: ModelStatus | null }) {
+export default function Analysis({ status, backendError }: { status: ModelStatus | null; backendError?: string | null }) {
   const [file, setFile] = useState<File | null>(null);
   const [preview, setPreview] = useState<string | null>(null);
   const [previewBroken, setPreviewBroken] = useState(false);
@@ -64,7 +64,7 @@ export default function Analysis({ status }: { status: ModelStatus | null }) {
         <ModelSummary status={status} />
       </PageHeader>
 
-      {!status ? <Loading lines={1} /> : !available && <NotAvailable detail={status.reason} />}
+      {backendError ? <ErrorState message={backendError} /> : !status ? <Loading lines={1} /> : !available && <NotAvailable detail={status.reason} />}
 
       <SampleRow samples={samples} active={shownSample?.filename ?? null} disabled={!available || busy} onPick={trySample} />
 
@@ -81,7 +81,8 @@ export default function Analysis({ status }: { status: ModelStatus | null }) {
             )}
           </div>
           {viewSrc ? (
-            <ZoomViewer key={viewSrc} src={viewSrc} alt={result ? "The image as given to the model" : "Selected image"}>
+            <ZoomViewer key={viewSrc} src={viewSrc} alt={result ? "The image as given to the model" : "Selected image"}
+                        onError={viewSrc === preview ? () => setPreviewBroken(true) : undefined}>
               {busy && <Progress />}
             </ZoomViewer>
           ) : file ? (
@@ -129,11 +130,11 @@ function SampleRow({ samples, active, disabled, onPick }: {
         <p className="text-xs text-ink-500">Validation images (never test images), chosen by a fixed rule from the final model's saved validation results, including a wrong prediction.</p>
       </div>
       <ul className="flex gap-3 overflow-x-auto pb-2">
-        {samples.loading && Array.from({ length: 6 }, (_, i) => <li key={i}><Skeleton className="h-36 w-32 !rounded-lg" /></li>)}
+        {samples.loading && Array.from({ length: 6 }, (_, i) => <li key={i}><Skeleton className="h-32 w-28 !rounded-lg" /></li>)}
         {(samples.data ?? []).map((s) => (
           <li key={s.filename} className="shrink-0">
             <button onClick={() => onPick(s)} disabled={disabled} aria-pressed={active === s.filename}
-                    className={`group w-32 text-left disabled:cursor-not-allowed ${disabled ? "opacity-70" : ""}`}>
+                    className={`group w-24 text-left sm:w-28 disabled:cursor-not-allowed ${disabled ? "opacity-70" : ""}`}>
               <span className={`block overflow-hidden rounded-lg bg-viewer ring-2 transition ${active === s.filename ? "ring-amber-400" : "ring-transparent group-hover:ring-ink-300"}`}>
                 <img src={sampleImageOf(s.filename)} alt="" loading="lazy" className="aspect-square w-full object-contain transition-transform duration-300 group-hover:scale-105" />
               </span>

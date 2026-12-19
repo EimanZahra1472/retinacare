@@ -102,7 +102,7 @@ def render(analysis: dict, model_status: dict, image_png: bytes | None,
  .barcell {{ width: 34%; }}
  .bar {{ position: relative; display: block; height: 7px; background: #e4e8ee; border-radius: 4px; }}
  .fill {{ position: absolute; left: 0; top: 0; bottom: 0; background: #7b879b; border-radius: 4px; }}
- .fill.hit {{ background: #e07a1f; }}
+ .fill.hit {{ background: #c06214; }}
  .tick {{ position: absolute; top: -3px; width: 2px; height: 13px; background: #0a101b; }}
  .none {{ border-left: 3px solid #a3adbd; padding-left: 8px; }}
  .cols {{ display: grid; grid-template-columns: 1fr 1fr; gap: 0 16px; }}

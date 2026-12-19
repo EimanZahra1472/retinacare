@@ -111,7 +111,7 @@ export default function App() {
           <main id="main" className="min-w-0 flex-1 pb-16">
             <Routes>
               <Route path="/" element={<Dashboard status={status} backendError={error} />} />
-              <Route path="/analysis" element={<Analysis status={status} />} />
+              <Route path="/analysis" element={<Analysis status={status} backendError={error} />} />
               <Route path="/explain" element={<Explain status={status} />} />
               <Route path="/explain/:id" element={<Explain status={status} />} />
               <Route path="/performance" element={<Performance />} />

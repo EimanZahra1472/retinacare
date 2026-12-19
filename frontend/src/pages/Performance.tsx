@@ -51,7 +51,7 @@ export default function Performance() {
         </Section>
 
         <Section eyebrow="Test · per label" title="F1 per label, baseline vs final model"
-                 aside={<Legend items={[["Baseline E0", "border-2 border-ink-400 bg-white"], ["Final E3", "bg-ink-950"]]} />}>
+                 aside={<Legend items={[["Baseline E0", "border-2 border-ink-500 bg-white"], ["Final E3", "bg-ink-950"]]} />}>
           <PerLabel t={test} />
         </Section>
 
@@ -144,7 +144,7 @@ function DiffChart({ t, metric, label }: { t: TestView; metric: string; label: s
               <div className="text-sm"><p className="font-semibold text-ink-900">{PAIR_TEXT[key] ?? key}</p><p className="text-xs text-ink-500">{SHORT[b]} − {SHORT[a]}</p></div>
               <div className="relative h-6" role="img" aria-label={`${PAIR_TEXT[key] ?? key}: ${sgn(c!.low)} to ${sgn(c!.high)}, ${v.toLowerCase()}`}>
                 <div className="absolute inset-y-0 w-px border-l border-dashed border-ink-400" style={{ left: x(0) }} />
-                <div className={`absolute top-1/2 h-1.5 -translate-y-1/2 origin-left animate-fill rounded-full ${v === "Clear gain" ? "bg-ink-950" : v === "Clearly worse" ? "bg-red-700" : "bg-ink-300"}`}
+                <div className={`absolute top-1/2 h-1.5 -translate-y-1/2 origin-left animate-fill rounded-full ${v === "Clear gain" ? "bg-ink-950" : v === "Clearly worse" ? "bg-red-700" : "bg-ink-400"}`}
                      style={{ left: x(c!.low), width: `calc(${x(c!.high)} - ${x(c!.low)})` }} />
               </div>
               <div className="text-xs sm:text-right"><p className="num text-ink-800">{sgn(c!.low)} to {sgn(c!.high)}</p>
@@ -154,9 +154,9 @@ function DiffChart({ t, metric, label }: { t: TestView; metric: string; label: s
         })}
       </ul>
       <div className="relative ml-0 h-4 text-[10px] text-ink-400 sm:ml-[12rem] sm:mr-[8.5rem]" aria-hidden="true">
-        <span className="absolute -translate-x-1/2" style={{ left: x(min) }}>{sgn(min)}</span>
+        {-min / (max - min) > 0.18 && <span className="absolute" style={{ left: x(min) }}>{sgn(min)}</span>}
         <span className="absolute -translate-x-1/2" style={{ left: x(0) }}>0</span>
-        <span className="absolute -translate-x-1/2" style={{ left: x(max) }}>{sgn(max)}</span>
+        <span className="absolute -translate-x-full" style={{ left: x(max) }}>{sgn(max)}</span>
       </div>
     </figure>
   );
@@ -179,7 +179,7 @@ function ModelChart({ t, metric }: { t: TestView; metric: string }) {
                 {isFinal && <span className="ml-1.5 rounded bg-ink-950 px-1.5 py-0.5 text-[10px] font-semibold uppercase tracking-wide text-white">final</span>}</p>
               <div className="relative h-6" role="img" aria-label={`${SHORT[r]}: ${f3(v)}${ci ? `, 95% interval ${f3(ci.low)} to ${f3(ci.high)}` : ""}`}>
                 {ticks.map((tk) => <div key={tk} className="absolute inset-y-0 w-px bg-paper-line" style={{ left: `${tk * 100}%` }} />)}
-                {ci && <div className="absolute top-1/2 h-1 -translate-y-1/2 rounded-full bg-ink-300" style={{ left: `${ci.low * 100}%`, width: `${(ci.high - ci.low) * 100}%` }} />}
+                {ci && <div className="absolute top-1/2 h-1 -translate-y-1/2 rounded-full bg-ink-400" style={{ left: `${ci.low * 100}%`, width: `${(ci.high - ci.low) * 100}%` }} />}
                 {v !== null && <div className={`absolute top-1/2 h-3.5 w-3.5 -translate-x-1/2 -translate-y-1/2 animate-fade rounded-full border-2 border-white ${isFinal ? "bg-ink-950" : "bg-ink-500"}`} style={{ left: `${v * 100}%` }} />}
               </div>
               <p className="num text-right text-sm font-semibold text-ink-900">{f3(v)}</p>
@@ -213,7 +213,7 @@ function PerLabel({ t }: { t: TestView }) {
               <div className="relative h-5" role="img" aria-label={`${r.label}: baseline F1 ${f3(f0)}, final F1 ${f3(f)}`}>
                 <div className="absolute inset-x-0 top-1/2 h-px bg-paper-line" />
                 {f0 !== null && <div className="absolute top-1/2 h-0.5 -translate-y-1/2 bg-ink-300" style={{ left: `${Math.min(f0, f) * 100}%`, width: `${Math.abs(f - f0) * 100}%` }} />}
-                {f0 !== null && <div className="absolute top-1/2 h-3 w-3 -translate-x-1/2 -translate-y-1/2 rounded-full border-2 border-ink-400 bg-white" style={{ left: `${f0 * 100}%` }} />}
+                {f0 !== null && <div className="absolute top-1/2 h-3 w-3 -translate-x-1/2 -translate-y-1/2 rounded-full border-2 border-ink-500 bg-white" style={{ left: `${f0 * 100}%` }} />}
                 <div className="absolute top-1/2 h-3 w-3 -translate-x-1/2 -translate-y-1/2 animate-fade rounded-full bg-ink-950" style={{ left: `${f * 100}%` }} />
               </div>
               <p className="num text-right text-sm text-ink-900">{f.toFixed(2)}</p>
@@ -243,7 +243,7 @@ function ByCount({ t }: { t: TestView }) {
         return (
           <div key={g} className="space-y-1">
             <p className="text-xs text-ink-600"><span className="font-semibold text-ink-900">{g === "0" ? "No label" : g === "1" ? "One label" : `${g} labels`}</span> · {b.n_images} images</p>
-            {[["E0", a?.[key], "bg-ink-300"], ["E3", b?.[key], "bg-ink-950"]].map(([n, v, c]) => (
+            {[["E0", a?.[key], "bg-ink-500"], ["E3", b?.[key], "bg-ink-950"]].map(([n, v, c]) => (
               <div key={n as string} className="grid grid-cols-[1.75rem_minmax(0,1fr)_2.75rem] items-center gap-2 text-xs">
                 <span className="text-ink-500">{n}</span>
                 <span className="h-2 rounded-full bg-ink-100"><span className={`block h-2 origin-left animate-fill rounded-full ${c}`} style={{ width: `${(Number(v) || 0) * 100}%` }} /></span>
@@ -264,7 +264,7 @@ function ByCount({ t }: { t: TestView }) {
       <div className="space-y-1">
         <p className="text-xs text-ink-600"><span className="font-semibold text-ink-900">{SHORT[run]}</span> {WHAT[run]}</p>
         <div className="flex h-7 gap-0.5 overflow-hidden rounded-md" role="img" aria-label={`${SHORT[run]}: all found ${r.all}, some ${r.some}, none ${r.none} of ${r.n_images}`}>
-          {seg(r.all, "bg-ink-950 text-white", "All found")}{seg(r.some, "bg-ink-400 text-white", "Some found")}{seg(r.none, "bg-ink-100 text-ink-800", "None found")}
+          {seg(r.all, "bg-ink-950 text-white", "All found")}{seg(r.some, "bg-ink-500 text-white", "Some found")}{seg(r.none, "bg-ink-100 text-ink-800", "None found")}
         </div>
       </div>
     );
@@ -276,7 +276,7 @@ function ByCount({ t }: { t: TestView }) {
       <div className="space-y-4">
         <h3>Images with 2+ labels: how many labels were found</h3>
         {recBar(base)}{recBar(fin)}
-        <Legend items={[["All", "!rounded-sm bg-ink-950"], ["Some", "!rounded-sm bg-ink-400"], ["None", "!rounded-sm bg-ink-100 ring-1 ring-ink-200"]]} />
+        <Legend items={[["All", "!rounded-sm bg-ink-950"], ["Some", "!rounded-sm bg-ink-500"], ["None", "!rounded-sm bg-ink-100 ring-1 ring-ink-200"]]} />
         <p className="text-xs leading-5 text-ink-600">
           Labels per image: true {f3(ex.mean_true_labels)}, final model {f3(ex.mean_pred_labels)}, baseline {f3(ex0.mean_pred_labels)}.
           Hamming loss {f3(ex.hamming_loss)} (predicting nothing: {f3(ex.hamming_loss_all_negative)}).

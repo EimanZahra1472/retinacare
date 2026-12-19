@@ -66,7 +66,7 @@ export function NotAvailable({ detail, compact = false }: { detail?: string; com
       <Icon name="clock" className="mt-0.5 h-5 w-5 shrink-0 text-ink-500" />
       <div>
         <p className="text-sm font-semibold text-ink-800">Not available yet</p>
-        <p className="text-sm text-ink-600">The model is still being trained. Scores appear here once a trained model is ready.</p>
+        <p className="text-sm text-ink-600">No trained model is being served on this computer. Scores appear here once one is.</p>
       </div>
     </div>
   );

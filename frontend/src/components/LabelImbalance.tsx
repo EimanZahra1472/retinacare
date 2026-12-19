@@ -25,7 +25,7 @@ export default function LabelImbalance({ rows }: { rows: Row[] }) {
         </div>
         <p className="flex items-center gap-4 text-xs text-ink-600">
           <span className="flex items-center gap-1.5"><span className="h-2.5 w-2.5 rounded-sm bg-ink-800" aria-hidden="true" />5 or more</span>
-          <span className="flex items-center gap-1.5"><span className="h-2.5 w-2.5 rounded-sm bg-ink-300" aria-hidden="true" />Fewer than 5</span>
+          <span className="flex items-center gap-1.5"><span className="h-2.5 w-2.5 rounded-sm bg-ink-400" aria-hidden="true" />Fewer than 5</span>
         </p>
       </figcaption>
 
@@ -43,7 +43,7 @@ export default function LabelImbalance({ rows }: { rows: Row[] }) {
                aria-label={`Column chart of training images per label, from ${max} (${data[0].code}) down to ${data[data.length - 1].n}. The table below lists every label.`}>
             {data.map((d, i) => (
               <div key={d.code} className="group relative flex h-full flex-1 items-end" title={`${d.code} · ${d.name}: ${d.n} training images`}>
-                <div className={`w-full origin-bottom animate-grow rounded-t-[3px] ${d.n < 5 ? "bg-ink-300" : "bg-ink-800"} group-hover:bg-amber-500`}
+                <div className={`w-full origin-bottom animate-grow rounded-t-[3px] ${d.n < 5 ? "bg-ink-400" : "bg-ink-800"} group-hover:bg-amber-500`}
                      style={{ height: d.n === 0 ? "1px" : `${Math.max((d.n / max) * 100, 1)}%`, animationDelay: `${i * 12}ms` }} />
               </div>
             ))}

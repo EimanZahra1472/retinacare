@@ -8,7 +8,7 @@
   h2 { @apply font-display text-xl font-semibold tracking-tight text-ink-950; }
   h3 { @apply text-sm font-semibold text-ink-900; }
   a, button, select, input, summary, [tabindex] {
-    @apply focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-amber-500;
+    @apply focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-amber-600;
   }
   .num { font-variant-numeric: tabular-nums; }
 }

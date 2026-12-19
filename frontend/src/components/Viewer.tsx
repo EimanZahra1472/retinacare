@@ -25,7 +25,7 @@ export function CompareViewer({ original, heat, heatAlt, opacity, pos, onPos, bu
   onPos: (v: number) => void; busy?: boolean; children?: ReactNode;
 }) {
   return (
-    <div className="relative mx-auto aspect-square w-full max-w-[min(640px,calc(100vh-260px))] min-w-[240px] select-none overflow-hidden rounded-lg bg-viewer">
+    <div className="relative mx-auto aspect-square w-full max-w-[min(640px,calc(100vh-300px))] min-w-[240px] select-none overflow-hidden rounded-lg bg-viewer">
       <img src={original} alt="The image as given to the model" draggable={false} className="absolute inset-0 h-full w-full object-contain" />
       {heat && (
         <div className="absolute inset-0" style={{ clipPath: `inset(0 0 0 ${pos}%)`, opacity }}>
@@ -65,7 +65,7 @@ export function ScoreMeter({ r, large = false }: { r: LabelResult; large?: boole
   const h = large ? "h-2.5" : "h-1.5";
   return (
     <div className={`relative ${h} w-full rounded-full bg-ink-100`} title={`Score ${r.score.toFixed(3)}, threshold ${r.threshold.toFixed(2)}`}>
-      <div className={`${h} origin-left animate-fill rounded-full ${r.above_threshold ? "bg-amber-500" : "bg-ink-400"}`}
+      <div className={`${h} origin-left animate-fill rounded-full ${r.above_threshold ? "bg-amber-600" : "bg-ink-500"}`}
            style={{ width: `${Math.max(r.score * 100, 0.8)}%` }} />
       <div className={`absolute ${large ? "-top-1.5 h-[22px]" : "-top-1 h-[14px]"} w-0.5 -translate-x-1/2 rounded bg-ink-950`} style={{ left: `${r.threshold * 100}%` }}
            aria-hidden="true" />
@@ -83,7 +83,7 @@ export function LowReliability({ info, compact = false }: { info?: LabelInfo; co
 }
 
 /** Near-black viewer with zoom (buttons, double-click) and drag-to-pan when zoomed. */
-export function ZoomViewer({ src, alt, children }: { src: string; alt: string; children?: ReactNode }) {
+export function ZoomViewer({ src, alt, onError, children }: { src: string; alt: string; onError?: () => void; children?: ReactNode }) {
   const [z, setZ] = useState(1);
   const [off, setOff] = useState({ x: 0, y: 0 });
   const drag = useRef<{ x: number; y: number; ox: number; oy: number } | null>(null);
@@ -107,7 +107,7 @@ export function ZoomViewer({ src, alt, children }: { src: string; alt: string; c
       <div ref={box} onPointerDown={down} onPointerMove={move} onPointerUp={() => (drag.current = null)}
            onDoubleClick={() => zoom(z === 1 ? 2 : 1)}
            className={`relative mx-auto aspect-square w-full max-w-[min(640px,calc(100vh-240px))] min-w-[240px] touch-none select-none overflow-hidden rounded-lg bg-viewer ${z > 1 ? "cursor-grab active:cursor-grabbing" : "cursor-zoom-in"}`}>
-        <img src={src} alt={alt} draggable={false} className="absolute inset-0 h-full w-full animate-fade object-contain transition-transform duration-200"
+        <img src={src} alt={alt} draggable={false} onError={onError} className="absolute inset-0 h-full w-full animate-fade object-contain transition-transform duration-200"
              style={{ transform: `translate(${off.x}px, ${off.y}px) scale(${z})` }} />
         {children}
       </div>

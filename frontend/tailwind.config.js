@@ -21,7 +21,7 @@ export default {
         rise: { from: { opacity: "0", transform: "translateY(6px)" }, to: { opacity: "1", transform: "none" } },
         fill: { from: { transform: "scaleX(0)" }, to: { transform: "scaleX(1)" } },
         fade: { from: { opacity: "0" }, to: { opacity: "1" } },
-        breathe: { "0%, 15%": { opacity: "0" }, "45%, 70%": { opacity: "0.7" }, "100%": { opacity: "0" } },
+        breathe: { "0%, 15%": { opacity: "0" }, "45%, 70%": { opacity: "0.5" }, "100%": { opacity: "0" } },
         slide: { from: { transform: "translateX(-100%)" }, to: { transform: "translateX(300%)" } },
         grow: { from: { transform: "scaleY(0)" }, to: { transform: "scaleY(1)" } },
       },

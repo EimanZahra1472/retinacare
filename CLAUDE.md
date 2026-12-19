@@ -75,3 +75,5 @@ checkpoints), `backend/` (FastAPI), `frontend/` (React+Vite+TS+Tailwind), `docs/
 - [x] App serves the frozen final model E3 by default (no env var); RETINACARE_RUN=<id> serves another run as "interim"
 - [x] demo_script (docs/demo_script.md), demo checked 2026-12-19
 - [x] Docs: README with results, demo_script, viva_guide. Submission folder: see README
+- [x] UI redesign (ui-v1 tag = old UI): all six pages, demo samples (configs/demo_samples.json, val only),
+      screenshots in docs/screenshots/. Submission folder NOT rebuilt since.
