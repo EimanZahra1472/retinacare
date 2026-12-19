@@ -1,4 +1,4 @@
-import { ReactNode } from "react";
+import { PointerEvent, ReactNode, useRef, useState } from "react";
 import { LabelInfo, LabelResult } from "../api";
 import Icon from "./Icon";
 
@@ -80,4 +80,46 @@ export function LowReliability({ info, compact = false }: { info?: LabelInfo; co
   return compact
     ? <span title={text} className="inline-flex items-center gap-1 text-[11px] font-medium text-ink-500"><Icon name="alert" className="h-3.5 w-3.5" /><span className="sr-only">{text}</span>rare</span>
     : <p className="flex items-start gap-2 text-xs leading-5 text-ink-600"><Icon name="alert" className="mt-0.5 h-4 w-4 shrink-0 text-ink-500" />{text}</p>;
+}
+
+/** Near-black viewer with zoom (buttons, double-click) and drag-to-pan when zoomed. */
+export function ZoomViewer({ src, alt, children }: { src: string; alt: string; children?: ReactNode }) {
+  const [z, setZ] = useState(1);
+  const [off, setOff] = useState({ x: 0, y: 0 });
+  const drag = useRef<{ x: number; y: number; ox: number; oy: number } | null>(null);
+  const box = useRef<HTMLDivElement>(null);
+  const clamp = (x: number, y: number, zz: number) => {
+    const half = ((box.current?.clientWidth ?? 500) * (zz - 1)) / 2;
+    return { x: Math.max(-half, Math.min(half, x)), y: Math.max(-half, Math.min(half, y)) };
+  };
+  const zoom = (zz: number) => { const n = Math.max(1, Math.min(4, zz)); setZ(n); setOff((o) => clamp(o.x, o.y, n)); };
+  const down = (e: PointerEvent) => {
+    if (z === 1) return;
+    (e.target as Element).setPointerCapture(e.pointerId);
+    drag.current = { x: e.clientX, y: e.clientY, ox: off.x, oy: off.y };
+  };
+  const move = (e: PointerEvent) => {
+    const d = drag.current; if (!d) return;
+    setOff(clamp(d.ox + e.clientX - d.x, d.oy + e.clientY - d.y, z));
+  };
+  return (
+    <div className="space-y-3">
+      <div ref={box} onPointerDown={down} onPointerMove={move} onPointerUp={() => (drag.current = null)}
+           onDoubleClick={() => zoom(z === 1 ? 2 : 1)}
+           className={`relative mx-auto aspect-square w-full max-w-[min(640px,calc(100vh-240px))] min-w-[240px] touch-none select-none overflow-hidden rounded-lg bg-viewer ${z > 1 ? "cursor-grab active:cursor-grabbing" : "cursor-zoom-in"}`}>
+        <img src={src} alt={alt} draggable={false} className="absolute inset-0 h-full w-full animate-fade object-contain transition-transform duration-200"
+             style={{ transform: `translate(${off.x}px, ${off.y}px) scale(${z})` }} />
+        {children}
+      </div>
+      <div className="flex items-center justify-between gap-3 px-1 text-xs text-ink-300">
+        <div role="group" aria-label="Zoom" className="flex items-center rounded-md border border-white/15 p-0.5">
+          <button onClick={() => zoom(z / 1.5)} disabled={z === 1} aria-label="Zoom out" className="rounded px-2.5 py-1 text-sm text-ink-100 hover:bg-white/10 disabled:opacity-40">−</button>
+          <span className="num w-12 text-center text-ink-100" aria-live="polite">{Math.round(z * 100)}%</span>
+          <button onClick={() => zoom(z * 1.5)} disabled={z >= 4} aria-label="Zoom in" className="rounded px-2.5 py-1 text-sm text-ink-100 hover:bg-white/10 disabled:opacity-40">+</button>
+          <button onClick={() => { setZ(1); setOff({ x: 0, y: 0 }); }} disabled={z === 1} className="rounded px-2.5 py-1 text-ink-100 hover:bg-white/10 disabled:opacity-40">Fit</button>
+        </div>
+        <span className="hidden sm:inline">{z > 1 ? "Drag to move" : "Double-click to zoom"}</span>
+      </div>
+    </div>
+  );
 }

@@ -1,0 +1,80 @@
+{
+  "split": "val",
+  "source": "runs/E3_densenet_weighted_bce/val_predictions.npz (epoch 29) and results/thresholds/E3_densenet_weighted_bce.json",
+  "rule": "Reads the final model's saved validation predictions (runs/<final>/val_predictions.npz, best epoch)\nand its committed thresholds; writes configs/demo_samples.json. No model is run, the test split is\nnever read. The rule (one image per case, first in validation order unless named):\n  1. all_found   : 002088 (used in the demo since 2026-12-19; 3 true labels, all predicted)\n  2. missed      : 001920 (used in the demo since 2026-12-19; true labels missed, others predicted)\n  3. clean       : first image with no true label and no predicted label\n  4. single      : first image with exactly one true label, predicted exactly\n  5. partial     : first image with 2+ true labels where some but not all were predicted\n  6. false_alarm : first image with no true label but at least one predicted label",
+  "samples": [
+    {
+      "kind": "all_found",
+      "caption": "Three labels, all found",
+      "path": "images/002088.tiff",
+      "filename": "002088.tiff",
+      "true_labels": [
+        "DR",
+        "TSLN",
+        "LS"
+      ],
+      "predicted_val": [
+        "DR",
+        "TSLN",
+        "LS"
+      ]
+    },
+    {
+      "kind": "missed",
+      "caption": "A wrong prediction",
+      "path": "images/001920.tiff",
+      "filename": "001920.tiff",
+      "true_labels": [
+        "DR",
+        "TSLN"
+      ],
+      "predicted_val": [
+        "MH",
+        "MYA"
+      ]
+    },
+    {
+      "kind": "clean",
+      "caption": "No label, none predicted",
+      "path": "images/002035.tiff",
+      "filename": "002035.tiff",
+      "true_labels": [],
+      "predicted_val": []
+    },
+    {
+      "kind": "single",
+      "caption": "One label, found",
+      "path": "images/001930.tiff",
+      "filename": "001930.tiff",
+      "true_labels": [
+        "DR"
+      ],
+      "predicted_val": [
+        "DR"
+      ]
+    },
+    {
+      "kind": "partial",
+      "caption": "Several labels, some found",
+      "path": "images/001927.tiff",
+      "filename": "001927.tiff",
+      "true_labels": [
+        "TV",
+        "ODE"
+      ],
+      "predicted_val": [
+        "ODE"
+      ]
+    },
+    {
+      "kind": "false_alarm",
+      "caption": "No label, but one predicted",
+      "path": "images/002135.tiff",
+      "filename": "002135.tiff",
+      "true_labels": [],
+      "predicted_val": [
+        "DN"
+      ]
+    }
+  ]
+}

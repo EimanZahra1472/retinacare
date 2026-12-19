@@ -167,6 +167,41 @@ def test_sample_image_comes_from_train_split(env, monkeypatch, make_fake_dataset
         assert c.get("/api/dataset/sample-image").status_code == 404
 
 
+def test_try_a_sample_serves_listed_validation_images_only(env, make_fake_dataset):
+    runs, results, mp = env
+    root = runs.parent / "fundus"
+    make_fake_dataset(root)
+    val = (root / "splits" / "val.txt").read_text().split()
+    test = (root / "splits" / "test.txt").read_text().split()
+    listed = [{"kind": "a", "caption": "val image", "path": val[0], "filename": val[0].split("/")[-1], "true_labels": []},
+              {"kind": "b", "caption": "test image", "path": test[0], "filename": test[0].split("/")[-1], "true_labels": []}]
+    samples = runs.parent / "demo_samples.json"
+    samples.write_text(json.dumps({"split": "val", "samples": listed}))
+    mp.setenv("RETINACARE_DATA", str(root))
+    mp.setenv("RETINACARE_SAMPLES", str(samples))
+    with client() as c:
+        names = [s["filename"] for s in c.get("/api/samples").json()]
+        assert names == [listed[0]["filename"]]                     # the test image is dropped
+        assert c.get(f"/api/samples/{listed[0]['filename']}/file").content == (root / val[0]).read_bytes()
+        assert c.get(f"/api/samples/{listed[1]['filename']}/file").status_code == 404
+        assert c.get(f"/api/samples/{listed[1]['filename']}/image").status_code == 404
+        assert c.get("/api/samples/..%2Fsplits%2Fval.txt/file").status_code == 404
+    samples.write_text(json.dumps({"split": "test", "samples": listed}))
+    with client() as c:
+        assert c.get("/api/samples").json() == []
+
+
+def test_committed_demo_samples_are_validation_images():
+    from pathlib import Path
+    d = json.loads((Path(__file__).resolve().parents[1] / "configs" / "demo_samples.json").read_text(encoding="utf-8"))
+    assert d["split"] == "val" and 4 <= len(d["samples"]) <= 6
+    assert any(s["kind"] == "missed" for s in d["samples"])
+    data = Path(__file__).resolve().parents[1] / "data" / "fundus" / "splits"
+    if data.is_dir():
+        val = set((data / "val.txt").read_text().split())
+        assert all(s["path"] in val for s in d["samples"])
+
+
 def test_model_status_reads_saved_scores_and_training_date(env):
     runs, results, mp = env
     make_run(runs, results, "E1_fake")

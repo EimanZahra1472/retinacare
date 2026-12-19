@@ -159,6 +159,56 @@ def sample_image():
                     headers={"X-Split": "train", "X-Labels": ",".join(labels)})
 
 
+# "Try a sample": validation images listed in configs/demo_samples.json (scripts/pick_demo_samples.py).
+# Only files that are in the official VALIDATION split are served; anything else is a 404.
+def _samples() -> list[dict]:
+    import json
+    from retinacare.data.dataset import read_split_paths
+    try:
+        listed = json.loads(state["settings"].samples_path.read_text(encoding="utf-8"))
+        val = set(read_split_paths(state["settings"].data_root, "val"))
+    except (OSError, ValueError):
+        return []
+    if listed.get("split") != "val":
+        return []
+    root = state["settings"].data_root
+    return [s for s in listed.get("samples", []) if s["path"] in val and (root / s["path"]).is_file()]
+
+
+def _sample_bytes(filename: str) -> bytes:
+    s = next((s for s in _samples() if s["filename"] == filename), None)
+    if s is None:
+        raise HTTPException(404, detail="Not a listed validation sample.")
+    return (state["settings"].data_root / s["path"]).read_bytes()
+
+
+@app.get("/api/samples")
+def samples():
+    return [{k: s[k] for k in ("filename", "kind", "caption", "true_labels")} for s in _samples()]
+
+
+@app.get("/api/samples/{filename}/file")
+def sample_file(filename: str):
+    """The original file, so the app analyses exactly what an upload of it would give."""
+    return Response(_sample_bytes(filename), media_type="image/tiff" if filename.endswith(".tiff") else "application/octet-stream")
+
+
+@app.get("/api/samples/{filename}/image")
+def sample_display(filename: str):
+    return Response(report.png_of(_model().model_input_image(_sample_bytes(filename))), media_type="image/png")
+
+
+@app.get("/api/samples/{filename}/gradcam/{code}")
+def sample_gradcam(filename: str, code: str, layer: str = "overlay"):
+    m = _require_model()
+    data = _sample_bytes(filename)
+    try:
+        png, score = m.gradcam_png(data, code, heat_only=(layer == "heat"))
+    except KeyError:
+        raise HTTPException(404, detail=f"Unknown label {code}.")
+    return Response(png, media_type="image/png", headers={"X-Model-Score": f"{score:.6f}"})
+
+
 @app.get("/api/performance")
 def performance():
     return results_service.performance(state["settings"].results_root)

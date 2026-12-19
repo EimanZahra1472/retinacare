@@ -24,6 +24,7 @@ export default {
         fill: { from: { transform: "scaleX(0)" }, to: { transform: "scaleX(1)" } },
         fade: { from: { opacity: "0" }, to: { opacity: "1" } },
         breathe: { "0%, 15%": { opacity: "0" }, "45%, 70%": { opacity: "1" }, "100%": { opacity: "0" } },
+        slide: { from: { transform: "translateX(-100%)" }, to: { transform: "translateX(300%)" } },
       },
       animation: {
         rise: "rise .45s cubic-bezier(.2,.7,.2,1) both",

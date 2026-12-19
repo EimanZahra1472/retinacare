@@ -29,6 +29,7 @@ class Settings:
     run_override: str | None
     allow_smoke: bool
     frozen_path: Path
+    samples_path: Path = REPO / "configs" / "demo_samples.json"
 
     @property
     def db_path(self) -> Path:
@@ -50,4 +51,5 @@ def load_settings() -> Settings:
         run_override=env("RETINACARE_RUN") or None,
         allow_smoke=env("RETINACARE_ALLOW_SMOKE") == "1",
         frozen_path=Path(env("RETINACARE_FROZEN", REPO / "configs" / "frozen.yaml")),
+        samples_path=Path(env("RETINACARE_SAMPLES", REPO / "configs" / "demo_samples.json")),
     )

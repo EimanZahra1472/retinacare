@@ -14,6 +14,7 @@ export interface ModelStatus {
 export interface LabelResult { code: string; name: string; score: number; threshold: number; above_threshold: boolean }
 export interface Analysis { id: string; created: string; filename: string; run_id: string; smoke: boolean; results: LabelResult[] }
 export interface HistoryItem { id: string; created: string; filename: string; run_id: string; smoke: boolean; above_threshold: string[] }
+export interface Sample { filename: string; kind: string; caption: string; true_labels: string[] }
 export interface Article { id: string; title: string; summary: string; sections: { heading: string; text: string }[];
   sources: { title: string; url: string; publisher: string; accessed: string }[] }
 
@@ -55,10 +56,20 @@ export const api = {
   dataset: () => call<any>("/api/dataset"),
   performance: () => call<any>("/api/performance"),
   learn: () => call<Article[]>("/api/learn"),
+  samples: () => call<Sample[]>("/api/samples"),
+  sampleFile: async (name: string) => {
+    let res: Response;
+    try { res = await fetch(`/api/samples/${encodeURIComponent(name)}/file`); }
+    catch { throw new ApiError(0, "The RetinaCare backend is not running (start it on port 8000)."); }
+    if (!res.ok) throw new ApiError(res.status, "This sample image is not available on this computer.");
+    return new File([await res.blob()], name, { type: res.headers.get("content-type") ?? "image/tiff" });
+  },
 };
 
 export const sampleImageUrl = "/api/dataset/sample-image";
 export const imageUrl = (id: string) => `/api/analyses/${id}/image`;
 export const gradcamUrl = (id: string, code: string) => `/api/analyses/${id}/gradcam/${encodeURIComponent(code)}`;
 export const reportUrl = (id: string) => `/api/analyses/${id}/report`;
+export const sampleImageOf = (name: string) => `/api/samples/${encodeURIComponent(name)}/image`;
+export const sampleGradcamOf = (name: string, code: string) => `/api/samples/${encodeURIComponent(name)}/gradcam/${encodeURIComponent(code)}?layer=heat`;
 export const figureUrl = (path: string) => `/api/figures/${path}`;
