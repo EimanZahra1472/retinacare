@@ -30,6 +30,23 @@ images, which is enough for the tests.
 4. Test, once: `python scripts/evaluate_test.py --data-root data/fundus` → `results/test/`.
 5. Error analysis and Grad-CAM: `scripts/error_analysis.py`, `scripts/gradcam_figures.py`.
 
+## Run the app (laptop)
+One-time setup:
+```
+.venv\Scripts\python -m pip install -r backend\requirements.txt
+cd frontend && npm install && cd ..
+```
+Start (two terminals, from the repo root):
+```
+.venv\Scripts\python -m uvicorn backend.app.main:app --port 8000
+cd frontend && npm run dev
+```
+Open http://localhost:5173 . Until a trained model is chosen, model pages say "Not available yet".
+To serve a model: run `scripts/evaluate_val.py` (writes its thresholds), then either set
+`configs/frozen.yaml` (final model) or, for a demo before that, start the backend with
+`set RETINACARE_RUN=E1_densenet_bce` (PowerShell: `$env:RETINACARE_RUN="E1_densenet_bce"`).
+History and uploaded images stay on this computer in `backend/storage/` (not in git).
+
 ## Status
 Training, evaluation and the web app are in progress. The results table will be filled from saved
 run files. Not run yet.

@@ -20,6 +20,9 @@ did, so authorship is clear. It is updated as work continues.
 | 2026-12-19 | Bug fix | Found that `src/retinacare/data/` had never been committed (an unanchored `data/` rule in `.gitignore`); fixed the rule and added `tests/test_packaging.py`. |
 | 2026-12-19 | Writing (notes) | Drafted `docs/report_material.md` (notes in the course document's 10-part structure, with a justification for each technical choice; results sections say "not run yet") and the empty template `docs/contribution_statement.md`. |
 
+| 2026-12-19 | Web app | Wrote the FastAPI backend (`backend/app/`: model status and serving rules, analysis, Grad-CAM, SQLite history, printable HTML reports, read-only results access) with tests, and the React frontend (`frontend/`: all six modules). Checked the pages in a headless browser using the smoke model with its red "meaningless scores" banner; no trained model was used. |
+| 2026-12-19 | Writing (app content) | Drafted the six Learning Center articles (`backend/app/learn.py`), each from one public page (5 National Eye Institute pages, 1 MedlinePlus page, read 2026-12-19 via a web-fetch tool); one AAO page could not be fetched and was not used. To be checked by the students. |
+
 ## What the students did
 Written by Eiman and Fatima themselves, not by the assistant. To be completed by the students:
 decisions approved, Colab runs executed, results reviewed, report written in their own words.

@@ -30,7 +30,10 @@ async function call<T>(path: string, init?: RequestInit): Promise<T> {
     try {
       const body = await res.json();
       msg = typeof body.detail === "string" ? body.detail : body.detail?.reason ?? msg;
-    } catch { /* not JSON */ }
+    } catch {
+      // not JSON: with the dev server this means its proxy could not reach the backend
+      if (res.status >= 500) msg = "The RetinaCare backend is not reachable (start it on port 8000, then reload).";
+    }
     throw new ApiError(res.status, msg);
   }
   return res.json() as Promise<T>;

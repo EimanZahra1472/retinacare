@@ -37,3 +37,4 @@ Thumbs.db
 .idea/
 runs/smoke/
 dist/
+frontend/*.tsbuildinfo

@@ -65,5 +65,8 @@ checkpoints), `backend/` (FastAPI), `frontend/` (React+Vite+TS+Tailwind), `docs/
 - [ ] Colab session 1 (E0, E1, E2): waiting for user
 - [ ] Augmentation decision (val only) → E3, E4 on Colab
 - [ ] Freeze choices + thresholds → evaluate_test.py → error analysis, Grad-CAM figures
-- [ ] Backend, frontend (build during Colab training; "not available yet" until a model exists)
+- [x] Backend (FastAPI) + frontend (React), all six modules; 6 sourced Learning Center articles.
+      Served model: RETINACARE_RUN or configs/frozen.yaml final_run_id, needs best.pt + matching
+      results/thresholds/<id>.json; smoke only with RETINACARE_ALLOW_SMOKE=1 (red banner).
+- [ ] App with a real model (after evaluate_val on E0–E2), demo_script
 - [ ] Docs: README, report_material, demo_script, AI_USAGE, viva_guide (last)

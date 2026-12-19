@@ -136,3 +136,13 @@ def test_figures_only_from_allowed_folders(env):
         assert c.get("/api/figures/eda/fig.png").status_code == 200
         assert c.get("/api/figures/runs/fig.png").status_code == 404
         assert c.get("/api/figures/eda/..%2Fsecret.png").status_code == 404
+
+
+def test_learning_center_has_six_sourced_articles(env):
+    with client() as c:
+        arts = c.get("/api/learn").json()
+    assert len(arts) == 6
+    for a in arts:
+        assert a["sources"] and all(s["url"].startswith("https://") and s["accessed"] for s in a["sources"])
+        text = " ".join(s["text"] for s in a["sections"]).lower()
+        assert "not medical advice" in text
