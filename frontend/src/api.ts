@@ -7,6 +7,9 @@ export interface ModelStatus {
   available: boolean; reason: string; run_id: string | null; source: string | null;
   is_frozen_final: boolean; smoke: boolean; architecture: string | null; best_epoch: number | null;
   val_macro_pr_auc: number | null; threshold_rule: string | null; labels: LabelInfo[];
+  trained_at: string | null;
+  val_scores: { macro_pr_auc: number; n_labels: number; macro_f1_supported: number; sample_f1: number } | null;
+  test_scores: { macro_pr_auc_supported: number; n_labels: number; macro_f1_supported: number; sample_f1: number } | null;
 }
 export interface LabelResult { code: string; name: string; score: number; threshold: number; above_threshold: boolean }
 export interface Analysis { id: string; created: string; filename: string; run_id: string; smoke: boolean; results: LabelResult[] }
@@ -54,6 +57,7 @@ export const api = {
   learn: () => call<Article[]>("/api/learn"),
 };
 
+export const sampleImageUrl = "/api/dataset/sample-image";
 export const imageUrl = (id: string) => `/api/analyses/${id}/image`;
 export const gradcamUrl = (id: string, code: string) => `/api/analyses/${id}/gradcam/${encodeURIComponent(code)}`;
 export const reportUrl = (id: string) => `/api/analyses/${id}/report`;

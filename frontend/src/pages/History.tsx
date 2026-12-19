@@ -1,43 +1,43 @@
-import { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
-import { api, ApiError, HistoryItem, reportUrl } from "../api";
-import { Card, Disclaimer, ErrorText } from "../components/ui";
+import { api, ApiError, reportUrl } from "../api";
+import { Card, Disclaimer, ErrorState, Loading, PageHeader, runName } from "../components/ui";
+import { useApi } from "../useApi";
+import { useState } from "react";
 
 export default function History() {
-  const [items, setItems] = useState<HistoryItem[] | null>(null);
+  const items = useApi(() => api.history());
   const [error, setError] = useState<string | null>(null);
-  const load = () => api.history().then(setItems).catch((e: ApiError) => setError(e.message));
-  useEffect(() => { load(); }, []);
   const remove = async (id: string) => {
     if (!confirm("Delete this analysis and its stored image?")) return;
     await api.remove(id).catch((e: ApiError) => setError(e.message));
-    load();
+    items.retry();
   };
   return (
-    <div className="space-y-5">
-      <h1 className="text-2xl font-bold">Reports & History</h1>
+    <>
+      <PageHeader title="Reports & History" intro="Past analyses, stored on this computer only. Each one has a printable report." />
       <Disclaimer />
-      <ErrorText error={error} />
-      <Card title="Past analyses (stored on this computer only)">
-        {!items ? <p className="text-sm">loading…</p> : items.length === 0 ? <p className="text-sm text-slate-600">No analyses yet.</p> : (
-          <table className="w-full text-sm">
-            <thead><tr className="text-left text-xs text-slate-500">
-              <th className="py-1">Date</th><th>File</th><th>Model</th><th>Labels at/above threshold</th><th></th></tr></thead>
-            <tbody>{items.map((h) => (
-              <tr key={h.id} className="border-t border-slate-100">
-                <td className="py-1.5 pr-2 whitespace-nowrap">{h.created}</td>
-                <td className="pr-2">{h.filename}</td>
-                <td className="pr-2">{h.run_id}{h.smoke && <span className="ml-1 font-bold text-red-700">SMOKE</span>}</td>
-                <td className="pr-2 font-mono">{h.above_threshold.join(", ") || "none"}</td>
-                <td className="whitespace-nowrap text-right">
-                  <Link to={`/analysis?id=${h.id}`} className="mr-3 text-blue-700 underline">Open</Link>
-                  <a href={reportUrl(h.id)} target="_blank" rel="noreferrer" className="mr-3 text-blue-700 underline">Report</a>
-                  <Link to={`/explain/${h.id}`} className="mr-3 text-blue-700 underline">Explain</Link>
-                  <button onClick={() => remove(h.id)} className="text-red-700 underline">Delete</button>
-                </td>
-              </tr>))}</tbody>
-          </table>)}
+      {error && <ErrorState message={error} />}
+      <Card title="Past analyses">
+        {items.loading ? <Loading /> : items.error ? <ErrorState message={items.error} onRetry={items.retry} />
+          : items.data!.length === 0 ? <p className="muted">No analyses yet. Results of the <Link className="link" to="/analysis">Image Analysis</Link> page appear here.</p> : (
+          <ul className="divide-y divide-slate-100">
+            {items.data!.map((h) => (
+              <li key={h.id} className="flex flex-col gap-2 py-3 sm:flex-row sm:items-center sm:justify-between">
+                <div className="min-w-0 text-sm">
+                  <p className="font-medium text-slate-900">{h.created.slice(0, 16)}
+                    {h.smoke && <span className="ml-2 text-xs font-semibold text-red-700">test model</span>}</p>
+                  <p className="text-slate-600">{h.above_threshold.length ? `At or above threshold: ${h.above_threshold.join(", ")}` : "No label at or above threshold"}</p>
+                  <p className="text-xs text-slate-500">{runName(h.run_id)}</p>
+                </div>
+                <div className="flex shrink-0 gap-4 text-sm">
+                  <Link to={`/analysis?id=${h.id}`} className="link">Open</Link>
+                  <a href={reportUrl(h.id)} target="_blank" rel="noreferrer" className="link">Report</a>
+                  <Link to={`/explain/${h.id}`} className="link">Explain</Link>
+                  <button onClick={() => remove(h.id)} className="font-medium text-red-700 hover:underline">Delete</button>
+                </div>
+              </li>))}
+          </ul>)}
       </Card>
-    </div>
+    </>
   );
 }

@@ -22,6 +22,7 @@ did, so authorship is clear. It is updated as work continues.
 
 | 2026-12-19 | Web app | Wrote the FastAPI backend (`backend/app/`: model status and serving rules, analysis, Grad-CAM, SQLite history, printable HTML reports, read-only results access) with tests, and the React frontend (`frontend/`: all six modules). Checked the pages in a headless browser using the smoke model with its red "meaningless scores" banner; no trained model was used. |
 | 2026-12-19 | Writing (app content) | Drafted the six Learning Center articles (`backend/app/learn.py`), each from one public page (5 National Eye Institute pages, 1 MedlinePlus page, read 2026-12-19 via a web-fetch tool); one AAO page could not be fetched and was not used. To be checked by the students. |
+| 2026-12-19 | Web app (design) | At the students' request, redesigned the frontend: one accent colour, line icons, phone menu, Dashboard hero with a training-split image (credited to RFMiD/MedIMeta), "How it works" row, label-imbalance chart from the dataset's label files, model box that shows saved val/test scores only when they exist; plain wording without file names; loading and error states. Added two small backend endpoints/fields (sample training image; saved scores and training date in model status) with tests. Checked every page in headless Edge at laptop, projector and phone widths. |
 
 ## What the students did
 Written by Eiman and Fatima themselves, not by the assistant. To be completed by the students:

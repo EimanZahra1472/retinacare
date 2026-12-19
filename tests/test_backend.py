@@ -146,3 +146,32 @@ def test_learning_center_has_six_sourced_articles(env):
         assert a["sources"] and all(s["url"].startswith("https://") and s["accessed"] for s in a["sources"])
         text = " ".join(s["text"] for s in a["sections"]).lower()
         assert "not medical advice" in text
+
+
+def test_sample_image_comes_from_train_split(env, monkeypatch):
+    from tests.test_evaluate_test_pipeline import make_fake_dataset
+    runs, results, mp = env
+    root = runs.parent / "fundus"
+    make_fake_dataset(root)
+    mp.setenv("RETINACARE_DATA", str(root))
+    with client() as c:
+        r = c.get("/api/dataset/sample-image")
+        assert r.status_code == 200 and r.headers["x-split"] == "train"
+    mp.setenv("RETINACARE_DATA", str(runs.parent / "missing"))
+    with client() as c:
+        assert c.get("/api/dataset/sample-image").status_code == 404
+
+
+def test_model_status_reads_saved_scores_and_training_date(env):
+    runs, results, mp = env
+    make_run(runs, results, "E1_fake")
+    (runs / "E1_fake" / "status.json").write_text(json.dumps({"finished": True, "finished_at": "2026-12-19 10:00:00"}))
+    (results / "val").mkdir()
+    (results / "val" / "val_comparison.json").write_text(json.dumps({"runs": [{
+        "run_id": "E1_fake", "val_macro_pr_auc_all": 0.4, "n_labels_all": 39,
+        "val_macro_f1_supported": 0.3, "val_sample_f1": 0.5}]}))
+    mp.setenv("RETINACARE_RUN", "E1_fake")
+    with client() as c:
+        st = c.get("/api/model").json()
+    assert st["trained_at"] == "2026-12-19 10:00:00"
+    assert st["val_scores"]["macro_pr_auc"] == 0.4 and st["test_scores"] is None

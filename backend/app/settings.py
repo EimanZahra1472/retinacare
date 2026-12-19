@@ -25,6 +25,7 @@ class Settings:
     runs_root: Path
     results_root: Path
     storage: Path
+    data_root: Path
     run_override: str | None
     allow_smoke: bool
 
@@ -44,6 +45,7 @@ def load_settings() -> Settings:
         runs_root=Path(env("RETINACARE_RUNS_ROOT", REPO / "runs")),
         results_root=Path(env("RETINACARE_RESULTS_ROOT", REPO / "results")),
         storage=Path(env("RETINACARE_STORAGE", REPO / "backend" / "storage")),
+        data_root=Path(env("RETINACARE_DATA", REPO / "data" / "fundus")),
         run_override=env("RETINACARE_RUN") or None,
         allow_smoke=env("RETINACARE_ALLOW_SMOKE") == "1",
     )

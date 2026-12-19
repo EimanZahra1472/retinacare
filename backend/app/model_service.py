@@ -46,6 +46,9 @@ class ModelStatus:
     val_macro_pr_auc: float | None = None
     threshold_rule: str | None = None
     labels: list[dict] = field(default_factory=list)
+    trained_at: str | None = None        # status.json "finished_at" of the training run
+    val_scores: dict | None = None       # from results/val/val_comparison.json (validation split)
+    test_scores: dict | None = None      # from results/test/test_metrics.json (test split), if evaluated
 
 
 class ModelService:
@@ -100,6 +103,8 @@ class ModelService:
         if [r["label"] for r in rows] != self.codes:
             return ModelStatus(False, "Threshold labels do not match the model's labels.", run_id, source)
         self.thresholds = np.array([r["threshold"] for r in rows], dtype=np.float64)
+        status_path = run_dir / "status.json"
+        trained_at = json.loads(status_path.read_text()).get("finished_at") if status_path.exists() else None
         return ModelStatus(
             True, "", run_id, source, is_final, smoke, arch, int(ck.get("epoch", -1)),
             float(ck["val_macro_pr_auc"]) if "val_macro_pr_auc" in ck else None,
@@ -107,7 +112,27 @@ class ModelService:
             f"otherwise one shared threshold ({th['shared_threshold']:.2f})",
             [{"code": c, "name": full_name(c), "threshold": float(t), "val_support": int(r["val_support"]),
               "threshold_kind": r["kind"]} for c, t, r in zip(self.codes, self.thresholds, rows)],
+            trained_at, *self._saved_scores(run_id),
         )
+
+    def _saved_scores(self, run_id: str) -> tuple[dict | None, dict | None]:
+        """Scores written by the evaluation scripts; nothing is computed here."""
+        val = test = None
+        vp = self.s.results_root / "val" / "val_comparison.json"
+        if vp.exists():
+            row = next((r for r in json.loads(vp.read_text())["runs"] if r["run_id"] == run_id), None)
+            if row:
+                val = {"macro_pr_auc": row["val_macro_pr_auc_all"], "n_labels": row["n_labels_all"],
+                       "macro_f1_supported": row["val_macro_f1_supported"], "sample_f1": row["val_sample_f1"]}
+        tp = self.s.results_root / "test" / "test_metrics.json"
+        if tp.exists():
+            m = json.loads(tp.read_text())["models"].get(run_id)
+            if m:
+                lw, ex = m["label_wise"], m["multilabel"]["example_based"]
+                test = {"macro_pr_auc_supported": lw["macro_pr_auc_supported"],
+                        "n_labels": lw["macro_pr_auc_supported_n"],
+                        "macro_f1_supported": lw["macro_f1_supported"], "sample_f1": ex["sample_f1"]}
+        return val, test
 
     # ------------------------------------------------------------------ inference
     def model_input_image(self, data: bytes) -> Image.Image:

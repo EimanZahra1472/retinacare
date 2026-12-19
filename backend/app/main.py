@@ -139,6 +139,26 @@ def dataset():
     return {"overview": results_service.dataset_overview(r), "labels": results_service.label_table(r)}
 
 
+# A fixed, real training image for the Dashboard (3rd image of the official training split).
+SAMPLE_TRAIN_POSITION = 2
+
+
+@app.get("/api/dataset/sample-image")
+def sample_image():
+    from retinacare.data.dataset import read_label_info, read_split_paths, split_indices, read_all_labels
+    root = state["settings"].data_root
+    try:
+        rel = read_split_paths(root, "train")[SAMPLE_TRAIN_POSITION]
+        row = split_indices(root, "train")[SAMPLE_TRAIN_POSITION]
+        codes = read_label_info(root).codes
+        labels = [codes[j] for j, v in enumerate(read_all_labels(root)[row]) if v]
+        img = _model().model_input_image((root / rel).read_bytes())
+    except (OSError, IndexError, StopIteration):
+        raise HTTPException(404, detail="Dataset images are not available on this computer.")
+    return Response(report.png_of(img), media_type="image/png",
+                    headers={"X-Split": "train", "X-Labels": ",".join(labels)})
+
+
 @app.get("/api/performance")
 def performance():
     return results_service.performance(state["settings"].results_root)
