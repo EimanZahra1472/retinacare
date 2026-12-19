@@ -7,9 +7,6 @@ from __future__ import annotations
 import json
 from pathlib import Path
 
-REPO = "EimanZahra1472/retinacare"
-
-
 def md(text: str) -> dict:
     return {"cell_type": "markdown", "metadata": {}, "source": text.strip().splitlines(keepends=True)}
 
@@ -23,24 +20,29 @@ def train_cell(exp: str, cfg: str) -> dict:
     return code(f"""
 # {exp}. Re-running this cell resumes from the last epoch saved on Drive, or skips if finished.
 !cd /content/retinacare && python scripts/train.py --config configs/{cfg} \\
-    --data-root /content/data/fundus --runs-root "{{RUNS}}" 2>&1 | tee -a "{{RUNS}}/{exp}.log"
+    --data-root /content/data/fundus --runs-root "{{RUNS}}" 2>&1 | tee -a "{{RUNS}}/_logs/{exp}.log"
 """)
 
 
 cells = [
-    md(f"""
-# RetinaCare: Colab training runner
+    md("""
+# RetinaCare: Colab training runner (zip workflow, no GitHub)
 
-Everything here calls scripts from the repo; there is no model logic in this notebook.
+Everything here calls scripts from the code zip; there is no model logic in this notebook.
 
-**One-time setup**
+**Before a session (on the laptop)**
+1. Commit your changes, then run `python scripts/make_code_zip.py`.
+   It writes `dist/retinacare_code_<commit>.zip` (tracked code only, no data, no runs).
+2. Upload that zip to Google Drive, folder **`MyDrive/retinacare/code/`**.
+   The notebook always uses the newest zip in that folder.
+
+**In Colab**
 1. Runtime → Change runtime type → **T4 GPU**.
-2. Left sidebar → 🔑 **Secrets** → add `GH_TOKEN` = a fine-grained GitHub token with
-   *read-only Contents* access to `{REPO}` only. Turn on "Notebook access".
-   The token is never printed or saved in the notebook or the repo.
-
-**Every session:** run cells 1–6 in order, then the experiment cells you need.
-If Colab disconnects: reconnect, run cells 1–4, then re-run the experiment cell. It resumes.
+2. Run cells 1–6 in order, then the experiment cells you need.
+3. If Colab disconnects: reconnect, run cells 1–5, then re-run the experiment cell. It resumes from
+   the last finished epoch (checkpoints are on Drive, in `MyDrive/retinacare/runs/`).
+4. At the end, run the last cell: it downloads `retinacare_runs_<time>.zip`.
+   On the laptop: `python scripts/import_runs.py <that zip>`.
 """),
     code("""
 # 1. GPU check
@@ -50,34 +52,32 @@ print("torch", torch.__version__, "| CUDA available:", torch.cuda.is_available()
 assert torch.cuda.is_available(), "No GPU: Runtime > Change runtime type > T4 GPU"
 """),
     code("""
-# 2. Mount Drive. Runs (checkpoints, histories) and the dataset zip live here.
+# 2. Mount Drive. Code zips, the dataset zip and the runs (checkpoints, histories) live here.
 from google.colab import drive
 drive.mount("/content/drive")
 import os
 DRIVE = "/content/drive/MyDrive/retinacare"
 RUNS = f"{DRIVE}/runs"
-os.makedirs(RUNS, exist_ok=True)
+CODE = f"{DRIVE}/code"
+for d in (RUNS, f"{RUNS}/_logs", CODE):
+    os.makedirs(d, exist_ok=True)
 print("runs folder:", RUNS)
 """),
-    code(f"""
-# 3. Clone or update the private repo into /content (code is NOT kept on Drive).
-import subprocess, os
-from google.colab import userdata
-token = userdata.get("GH_TOKEN")
-url_with_token = f"https://x-access-token:{{token}}@github.com/{REPO}.git"
-def git(*args, cwd=None):
-    r = subprocess.run(["git", *args], cwd=cwd, capture_output=True, text=True)
-    out = (r.stdout + r.stderr).replace(token, "***")   # never show the token
-    if r.returncode != 0:
-        raise RuntimeError(out)
-    return out
-if not os.path.exists("/content/retinacare/.git"):
-    git("clone", url_with_token, "/content/retinacare")
-    git("remote", "set-url", "origin", "https://github.com/{REPO}.git", cwd="/content/retinacare")
-else:
-    git("pull", url_with_token, "main", cwd="/content/retinacare")
-del token, url_with_token
-print(git("log", "-1", "--oneline", cwd="/content/retinacare"))
+    code("""
+# 3. Unpack the newest code zip from Drive into /content/retinacare (replaces any older copy).
+import glob, json, os, shutil, zipfile
+zips = sorted(glob.glob(f"{CODE}/retinacare_code_*.zip"), key=os.path.getmtime)
+if not zips:
+    raise FileNotFoundError(f"No retinacare_code_*.zip in {CODE}. On the laptop run "
+                            "scripts/make_code_zip.py and upload the zip to MyDrive/retinacare/code/.")
+shutil.rmtree("/content/retinacare", ignore_errors=True)
+with zipfile.ZipFile(zips[-1]) as zf:
+    zf.extractall("/content/retinacare")
+v = json.load(open("/content/retinacare/CODE_VERSION.json"))
+print("code zip:", os.path.basename(zips[-1]), "| commit", v["commit"][:7], "| dirty", v["dirty"],
+      "| packed", v["packed_at"])
+if v["dirty"]:
+    print("WARNING: packed from uncommitted code. Fine for checks, not for reported runs.")
 """),
     code("""
 # 4. Install our package and the few missing requirements. Colab's own torch/torchvision stay.
@@ -98,7 +98,7 @@ print(torch.__version__, torchvision.__version__, sklearn.__version__, numpy.__v
 !cd /content/retinacare && python scripts/overfit_batch.py --data-root /content/data/fundus --model baseline_cnn --steps 150 --lr 0.003
 !cd /content/retinacare && python scripts/overfit_batch.py --data-root /content/data/fundus --model densenet121 --pretrained --steps 60 --lr 0.0003
 """),
-    md("## Experiments (one per cell). Session 1: E0, E1, E2. Session 2 (after the augmentation decision): E3, E4."),
+    md("## Experiments (one per cell). Session 1: E0, E1, E2. Session 2 (after the augmentation decision is committed and a new code zip is uploaded): E3, E4."),
     train_cell("E0_baseline_cnn", "e0_baseline.yaml"),
     train_cell("E1_densenet_bce", "e1_densenet.yaml"),
     train_cell("E2_densenet_aug_bce", "e2_densenet_aug.yaml"),
@@ -114,7 +114,8 @@ for st in sorted(glob.glob(f"{RUNS}/*/status.json")):
 """),
     code("""
 # Package results for download: configs, histories, metrics, val predictions, logs, best checkpoints.
-# last.pt (resume state with optimizer) is left out to keep the zip small.
+# last.pt (resume state with optimizer) is left out to keep the zip small; it stays on Drive.
+# On the laptop: python scripts/import_runs.py <downloaded zip>
 import zipfile, glob, os, time
 stamp = time.strftime("%Y%m%d_%H%M")
 out = f"/content/retinacare_runs_{stamp}.zip"

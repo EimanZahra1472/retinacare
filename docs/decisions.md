@@ -10,10 +10,12 @@ train/val only; test is used once, after the "Frozen" section is complete and co
 | Splits | MedIMeta `splits/` unchanged (identical to `original_splits/`, verified) | proposal §3 |
 | Task / K | `disease labels`, K = 45 read from `info.yaml` | dataset files |
 | Input normalisation | ImageNet mean/std for all runs | same preprocessing for every model |
-| Baseline conv padding | 1 (spatial size kept before each pool) | proposal does not specify |
+| Baseline conv padding | 1 (spatial size kept before each pool) | course project document p.2 specifies padding 1 (the proposal's table omits it) |
 | Batch size | 32 for all runs | fits a T4; proposal: "according to hardware" |
 | Seed | 42, one seed per experiment | scope agreed for the deadline |
-| E0 optimiser | Adam lr 0.001, no weight decay, no schedule, 20 epochs, best epoch on val | proposal §4, user instruction |
+| E0 optimiser | Adam lr 0.001, no weight decay, no schedule, 20 epochs, best epoch on val | course document p.2 ("Adam ... 1×10⁻³, a maximum of about 20 epochs"), proposal §4 |
+| E0 loss | BCEWithLogitsLoss, 45 logits | course document p.2: "For a K-label multilabel task, use K output logits with binary cross-entropy with logits" |
+| E0 AMP (float16 autocast on GPU) | on, as for all runs | numerical speed-up only; loss computed in float32; not a modelling change |
 | DenseNet (E1–E4, identical) | 3 head-only epochs (AdamW lr 1e-3, backbone frozen, BN in eval), then full fine-tune AdamW lr 1e-4, weight decay 1e-4, ReduceLROnPlateau(×0.5, patience 2) on val macro PR-AUC, early stopping patience 6, max 30 epochs | standard transfer-learning recipe; set once, not tuned |
 | Output bias init | PyTorch default for all runs | brief: same for all |
 | Selection metric | val macro PR-AUC over labels with ≥1 val positive | brief §5 |

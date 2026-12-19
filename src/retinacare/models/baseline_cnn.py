@@ -1,10 +1,11 @@
-"""Baseline CNN, exactly as agreed in the proposal (section 4).
+"""Baseline CNN: the CS320 "Common Suggested Baseline Model" (course project
+document, p.2), as also agreed in the proposal (section 4).
 
-3 x [Conv2D 3x3 -> ReLU -> MaxPool 2x2] with 32, 64, 128 filters,
+3 x [Conv2D 3x3, padding 1 -> ReLU -> MaxPool 2x2] with 32, 64, 128 filters,
 global average pooling, one linear layer with K logits.
 No BatchNorm, no dropout, random initialisation (PyTorch defaults).
-padding=1 keeps the spatial size before each pool (224 -> 112 -> 56 -> 28);
-the proposal does not fix padding, so this choice is documented here.
+padding=1 is taken from the course document (the proposal's table omits it);
+it keeps the spatial size before each pool (224 -> 112 -> 56 -> 28).
 """
 from __future__ import annotations
 

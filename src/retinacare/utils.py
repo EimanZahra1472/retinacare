@@ -26,8 +26,17 @@ def git_info(repo_dir: str | Path = ".") -> dict:
                                            text=True).strip()
         except Exception:
             return None
-    return {"commit": run("rev-parse", "HEAD"),
-            "dirty": bool(run("status", "--porcelain", "--untracked-files=no"))}
+    commit = run("rev-parse", "HEAD")
+    if commit is None:
+        # Colab: the code arrives as a zip made by scripts/make_code_zip.py (no .git folder);
+        # that zip carries CODE_VERSION.json with the commit it was packed from.
+        version_file = Path(repo_dir) / "CODE_VERSION.json"
+        if version_file.exists():
+            v = json.loads(version_file.read_text(encoding="utf-8"))
+            return {"commit": v.get("commit"), "dirty": v.get("dirty"), "source": "CODE_VERSION.json"}
+        return {"commit": None, "dirty": None, "source": "unknown"}
+    return {"commit": commit, "dirty": bool(run("status", "--porcelain", "--untracked-files=no")),
+            "source": "git"}
 
 
 def env_info() -> dict:
@@ -51,6 +60,7 @@ def atomic_torch_save(obj, path: str | Path) -> None:
 
 def write_json(obj, path: str | Path) -> None:
     path = Path(path)
+    path.parent.mkdir(parents=True, exist_ok=True)
     tmp = path.with_suffix(path.suffix + ".tmp")
     tmp.write_text(json.dumps(obj, indent=2, default=_json_default), encoding="utf-8")
     os.replace(tmp, path)

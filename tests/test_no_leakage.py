@@ -15,7 +15,8 @@ def test_only_evaluate_test_loads_test_split(repo_root):
 
 
 def test_training_code_never_names_test_split(repo_root):
-    for rel in ("src/retinacare/training/trainer.py", "scripts/train.py", "scripts/tune_thresholds.py"):
+    for rel in ("src/retinacare/training/trainer.py", "scripts/train.py", "scripts/evaluate_val.py",
+                "src/retinacare/evaluation/report.py", "src/retinacare/evaluation/multilabel.py"):
         p = repo_root / rel
         if p.exists():
             text = p.read_text(encoding="utf-8")

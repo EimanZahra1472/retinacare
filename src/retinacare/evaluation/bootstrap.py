@@ -4,13 +4,15 @@ Each resample draws N test images with replacement and recomputes the metric.
 For a comparison between two models, both are scored on the SAME resamples,
 so the interval of the difference accounts for the paired design. Labels that
 have no positives in a resample are dropped from that resample's macro mean
-(NaN-aware), as in the main metrics.
+(NaN-aware), as in the main metrics. Metric names can be any key of
+metrics.summarize or multilabel.example_based.
 """
 from __future__ import annotations
 
 import numpy as np
 
 from .metrics import summarize
+from .multilabel import example_based
 
 
 def bootstrap_ci(y: np.ndarray, scores: dict[str, np.ndarray], thresholds: dict[str, np.ndarray],
@@ -24,7 +26,10 @@ def bootstrap_ci(y: np.ndarray, scores: dict[str, np.ndarray], thresholds: dict[
         idx = rng.integers(0, n, size=n)
         yb = y[idx]
         for name, s in scores.items():
-            summ = summarize(yb, s[idx], thresholds[name], min_support=min_support)
+            sb = s[idx]
+            summ = summarize(yb, sb, thresholds[name], min_support=min_support)
+            # image-level (P10) metrics on the same resample: sample_f1, hamming_loss, exact_match, ...
+            summ.update(example_based(yb, (sb >= thresholds[name]).astype(np.int64)))
             for k in metrics:
                 samples[name][k].append(summ[k])
 
