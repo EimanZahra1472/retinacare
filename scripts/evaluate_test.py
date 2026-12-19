@@ -11,8 +11,9 @@ Preconditions (checked; the script stops if any fails):
   - results/test/test_metrics.json does not exist yet (one evaluation only).
 
 Outputs (results/test/): per model the label-wise and P10 image-level analysis
-(same files as results/val/), bootstrap 95% CIs with paired differences against
-E0, figures, and test_metrics.json (written last, as the "done" marker).
+(same files as results/val/, plus per-label metrics at the fixed 0.5 threshold), a comparison
+table of all runs (test_comparison.csv), bootstrap 95% CIs per run and paired differences
+(configs/frozen.yaml paired_differences, default: each run vs E0), figures, and test_metrics.json (written last, as the "done" marker).
 Test predictions are saved as .npz (gitignored) for the error analysis.
 """
 from __future__ import annotations
@@ -41,8 +42,34 @@ from retinacare.training.trainer import predict_logits
 from retinacare.utils import env_info, git_info, nan_to_none, write_json
 
 ROOT = Path(__file__).resolve().parents[1]
-BOOT_METRICS = ["macro_pr_auc_supported", "macro_roc_auc_supported", "macro_f1_supported", "micro_f1",
-                "sample_f1", "sample_f1_labelled", "hamming_loss", "exact_match"]
+BOOT_METRICS = ["macro_pr_auc_all", "macro_pr_auc_supported", "macro_roc_auc_supported", "macro_f1_all",
+                "macro_f1_supported", "micro_f1", "sample_f1", "sample_f1_labelled", "hamming_loss", "exact_match"]
+TABLE = [("label_wise", "macro_pr_auc_all"), ("label_wise", "macro_pr_auc_all_n"),
+         ("label_wise", "macro_pr_auc_supported"), ("label_wise", "macro_pr_auc_supported_n"),
+         ("label_wise", "macro_roc_auc_supported"), ("label_wise", "macro_roc_auc_supported_n"),
+         ("label_wise", "macro_f1_all"), ("label_wise", "macro_f1_all_n"),
+         ("label_wise", "macro_f1_supported"), ("label_wise", "macro_f1_supported_n"),
+         ("label_wise", "macro_precision_supported"), ("label_wise", "macro_recall_supported"),
+         ("label_wise", "micro_f1"), ("example_based", "sample_f1"), ("example_based", "sample_f1_labelled"),
+         ("example_based", "hamming_loss"), ("example_based", "hamming_loss_all_negative"),
+         ("example_based", "exact_match")]
+
+
+def comparison_table(results: dict, run_ids: list[str]) -> pd.DataFrame:
+    """One row per model: tuned-threshold metrics, plus macro/micro F1 at the fixed 0.5 threshold."""
+    rows = []
+    for rid in run_ids:
+        r = results[rid]
+        row = {"run_id": rid}
+        for part, key in TABLE:
+            src = r["label_wise"] if part == "label_wise" else r["multilabel"]["example_based"]
+            row[key] = src.get(key)
+        at05 = r["at_threshold_0.5"]
+        row["macro_f1_supported@0.5"] = at05["label_wise"]["macro_f1_supported"]
+        row["micro_f1@0.5"] = at05["label_wise"]["micro_f1"]
+        row["sample_f1@0.5"] = at05["multilabel"]["example_based"]["sample_f1"]
+        rows.append(row)
+    return pd.DataFrame(rows)
 
 
 def git(*args: str) -> str:
@@ -87,6 +114,11 @@ def main() -> None:
         raise SystemExit("Uncommitted changes in src/, scripts/ or configs/. Commit first.")
     baseline, final = fz["baseline_run_id"], fz["final_run_id"]
     run_ids = list(dict.fromkeys([baseline, final, *fz.get("other_run_ids", [])]))
+    # paired differences "b - a", fixed in frozen.yaml before the test run; default: every run vs the baseline
+    pairs = [tuple(p) for p in fz.get("paired_differences") or [(baseline, r) for r in run_ids if r != baseline]]
+    for a, b in pairs:
+        if a not in run_ids or b not in run_ids:
+            raise SystemExit(f"paired_differences: {a} or {b} is not an evaluated run.")
     min_support = int(fz["min_support"])
 
     thresholds, ckpts = {}, {}
@@ -121,7 +153,7 @@ def main() -> None:
         np.savez(out / f"{rid}_test_predictions.npz", logits=logits, labels=y, rows=rows)
         scores[rid] = sigmoid(logits)
         results[rid] = evaluate_and_write(out, rid, "test", y, scores[rid], thresholds[rid], labels.codes,
-                                          min_support, note="TEST split, frozen val-tuned thresholds.")
+                                          min_support, note="TEST split, frozen val-tuned thresholds.", at_05=True)
         frames[rid] = pd.read_csv(out / f"{rid}_per_label.csv")
         print(f"{rid}: done")
 
@@ -131,7 +163,8 @@ def main() -> None:
 
     boot = bootstrap_ci(y_test, scores, thresholds, BOOT_METRICS, n_boot=int(fz["bootstrap"]["n_boot"]),
                         seed=int(fz["bootstrap"]["seed"]),
-                        diff_pairs=[(baseline, r) for r in run_ids if r != baseline], min_support=min_support)
+                        diff_pairs=pairs, min_support=min_support)
+    comparison_table(results, run_ids).to_csv(out / "test_comparison.csv", index=False)
 
     # figures (tables are the CSV/JSON files next to them)
     plots.per_label_f1_comparison({baseline: frames[baseline], final: frames[final]}, min_support,

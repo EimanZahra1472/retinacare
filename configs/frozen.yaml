@@ -8,5 +8,11 @@ baseline_run_id: E0_baseline_cnn
 final_run_id: E3_densenet_weighted_bce   # highest val macro PR-AUC (pre-set rule), 0.3987
 other_run_ids: [E1_densenet_bce, E2_densenet_aug_bce, E4_densenet_focal]   # test references, listed before the test run;
                             # their test numbers are reported but never used to choose anything
+paired_differences:         # paired bootstrap CIs of "second - first", fixed before the test run
+  - [E0_baseline_cnn, E1_densenet_bce]            # pretrained DenseNet vs baseline
+  - [E1_densenet_bce, E2_densenet_aug_bce]        # augmentation
+  - [E2_densenet_aug_bce, E3_densenet_weighted_bce]   # weighted BCE
+  - [E2_densenet_aug_bce, E4_densenet_focal]      # focal loss
+  - [E0_baseline_cnn, E3_densenet_weighted_bce]   # final model vs baseline
 min_support: 5              # "supported" labels: >= 5 positives in the evaluated split (fixed 2026-12-19)
 bootstrap: {n_boot: 1000, seed: 0}

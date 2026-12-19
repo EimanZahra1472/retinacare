@@ -151,8 +151,7 @@ def test_learning_center_has_six_sourced_articles(env):
         assert "not medical advice" in text
 
 
-def test_sample_image_comes_from_train_split(env, monkeypatch):
-    from tests.test_evaluate_test_pipeline import make_fake_dataset
+def test_sample_image_comes_from_train_split(env, monkeypatch, make_fake_dataset):
     runs, results, mp = env
     root = runs.parent / "fundus"
     make_fake_dataset(root)
