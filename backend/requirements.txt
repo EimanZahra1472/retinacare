@@ -1,0 +1,5 @@
+# Backend (laptop). Install after the main requirements.txt and torch (see README).
+fastapi==0.115.6
+uvicorn==0.34.0
+python-multipart==0.0.20
+httpx==0.28.1        # tests only (FastAPI TestClient)

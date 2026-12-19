@@ -1,0 +1,138 @@
+"""Backend API tests. The 'trained model' here is a randomly initialised baseline CNN in a temp
+folder: it checks the plumbing only and never appears in the real app."""
+import hashlib
+import io
+import json
+
+import numpy as np
+import pytest
+import torch
+from fastapi.testclient import TestClient
+from PIL import Image
+
+from retinacare.models import build_model
+
+CODES = ["DR", "MH", "ODC"]
+
+
+def make_run(runs, results, run_id, smoke=False, sha_ok=True):
+    d = runs / run_id
+    (d / "checkpoints").mkdir(parents=True)
+    torch.manual_seed(0)
+    ck = d / "checkpoints" / "best.pt"
+    torch.save({"model": build_model("baseline_cnn", len(CODES)).state_dict(), "epoch": 3,
+                "val_macro_pr_auc": 0.5, "config": {"model": {"name": "baseline_cnn"}},
+                "label_codes": CODES}, ck)
+    (d / "run_info.json").write_text(json.dumps({"smoke_test": smoke}))
+    sha = hashlib.sha256(ck.read_bytes()).hexdigest() if sha_ok else "0" * 64
+    (results / "thresholds").mkdir(parents=True, exist_ok=True)
+    (results / "thresholds" / f"{run_id}.json").write_text(json.dumps({
+        "checkpoint_sha256": sha, "min_val_positives": 5, "shared_threshold": 0.3,
+        "labels": [{"index": i, "label": c, "threshold": 0.5, "val_support": 10, "kind": "per_label"}
+                   for i, c in enumerate(CODES)]}))
+
+
+def png_bytes(size=(300, 200)):
+    buf = io.BytesIO()
+    Image.fromarray(np.random.default_rng(0).integers(0, 255, (*size[::-1], 3), dtype=np.uint8)).save(buf, "PNG")
+    return buf.getvalue()
+
+
+@pytest.fixture
+def env(tmp_path, monkeypatch):
+    runs, results = tmp_path / "runs", tmp_path / "results"
+    runs.mkdir()
+    results.mkdir()
+    monkeypatch.setenv("RETINACARE_RUNS_ROOT", str(runs))
+    monkeypatch.setenv("RETINACARE_RESULTS_ROOT", str(results))
+    monkeypatch.setenv("RETINACARE_STORAGE", str(tmp_path / "storage"))
+    monkeypatch.delenv("RETINACARE_RUN", raising=False)
+    monkeypatch.delenv("RETINACARE_ALLOW_SMOKE", raising=False)
+    return runs, results, monkeypatch
+
+
+def client():
+    from backend.app.main import app
+    return TestClient(app)
+
+
+def test_not_available_until_a_model_is_selected(env):
+    with client() as c:
+        st = c.get("/api/model").json()
+        assert st["available"] is False and "no trained model" in st["reason"].lower()
+        r = c.post("/api/analyze", files={"file": ("a.png", png_bytes(), "image/png")})
+        assert r.status_code == 503 and r.json()["detail"]["available"] is False
+        perf = c.get("/api/performance").json()
+        assert perf["validation"] is None and perf["test"] is None
+
+
+def test_analyze_gradcam_report_history(env):
+    runs, results, mp = env
+    make_run(runs, results, "E1_fake")
+    mp.setenv("RETINACARE_RUN", "E1_fake")
+    with client() as c:
+        st = c.get("/api/model").json()
+        assert st["available"] and st["run_id"] == "E1_fake" and st["is_frozen_final"] is False
+        assert [l["code"] for l in st["labels"]] == CODES
+        r = c.post("/api/analyze", files={"file": ("eye.png", png_bytes(), "image/png")})
+        assert r.status_code == 200, r.text
+        a = r.json()
+        assert len(a["results"]) == 3 and "Not a diagnosis" in a["disclaimer"]
+        for x in a["results"]:
+            assert 0 <= x["score"] <= 1 and x["above_threshold"] == (x["score"] >= x["threshold"])
+        img = c.get(f"/api/analyses/{a['id']}/image")
+        assert Image.open(io.BytesIO(img.content)).size == (224, 224)
+        g = c.get(f"/api/analyses/{a['id']}/gradcam/DR")
+        assert g.status_code == 200 and g.headers["content-type"] == "image/png"
+        assert abs(float(g.headers["x-model-score"]) - a["results"][0]["score"]) < 1e-4
+        assert c.get(f"/api/analyses/{a['id']}/gradcam/XYZ").status_code == 404
+        rep = c.get(f"/api/analyses/{a['id']}/report").text
+        assert "Academic and educational use only. Not a diagnosis." in rep and "E1_fake" in rep
+        hist = c.get("/api/analyses").json()
+        assert len(hist) == 1 and hist[0]["id"] == a["id"]
+        assert c.delete(f"/api/analyses/{a['id']}").status_code == 200
+        assert c.get("/api/analyses").json() == []
+
+
+def test_rejects_non_image_and_wrong_type(env):
+    runs, results, mp = env
+    make_run(runs, results, "E1_fake")
+    mp.setenv("RETINACARE_RUN", "E1_fake")
+    with client() as c:
+        assert c.post("/api/analyze", files={"file": ("x.txt", b"hello", "text/plain")}).status_code == 415
+        assert c.post("/api/analyze", files={"file": ("x.png", b"not an image", "image/png")}).status_code == 400
+
+
+def test_smoke_run_refused_unless_allowed_and_then_flagged(env):
+    runs, results, mp = env
+    make_run(runs, results, "smoke_x", smoke=True)
+    mp.setenv("RETINACARE_RUN", "smoke_x")
+    with client() as c:
+        assert c.get("/api/model").json()["available"] is False
+    mp.setenv("RETINACARE_ALLOW_SMOKE", "1")
+    with client() as c:
+        st = c.get("/api/model").json()
+        assert st["available"] and st["smoke"] is True
+        a = c.post("/api/analyze", files={"file": ("e.png", png_bytes(), "image/png")}).json()
+        assert a["smoke"] is True
+        assert "SMOKE-TEST MODEL" in c.get(f"/api/analyses/{a['id']}/report").text
+
+
+def test_thresholds_for_another_checkpoint_are_refused(env):
+    runs, results, mp = env
+    make_run(runs, results, "E1_fake", sha_ok=False)
+    mp.setenv("RETINACARE_RUN", "E1_fake")
+    with client() as c:
+        st = c.get("/api/model").json()
+        assert st["available"] is False and "different checkpoint" in st["reason"]
+
+
+def test_figures_only_from_allowed_folders(env):
+    runs, results, mp = env
+    (results / "eda").mkdir()
+    Image.new("RGB", (4, 4)).save(results / "eda" / "fig.png")
+    (results / "secret.png").write_bytes(b"x")
+    with client() as c:
+        assert c.get("/api/figures/eda/fig.png").status_code == 200
+        assert c.get("/api/figures/runs/fig.png").status_code == 404
+        assert c.get("/api/figures/eda/..%2Fsecret.png").status_code == 404
