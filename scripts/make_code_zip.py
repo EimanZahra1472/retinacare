@@ -27,7 +27,10 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
 DENY_SUFFIXES = (".pt", ".pth", ".ckpt", ".npz", ".zip", ".hdf5", ".tiff", ".tif", ".db", ".token", ".pdf")
-DENY_PARTS = ("data/", "runs/", "dist/", "node_modules/", ".venv/", ".env", "secrets")
+DENY_TOP_DIRS = ("data/", "runs/", "dist/", ".venv/")          # top-level folders only:
+# src/retinacare/data/ is code and must be included
+DENY_ANYWHERE = ("node_modules/",)
+DENY_NAMES = (".env", "secrets")
 
 
 def git(*args: str) -> str:
@@ -36,7 +39,9 @@ def git(*args: str) -> str:
 
 def denied(rel: str) -> bool:
     low = rel.lower()
-    return low.endswith(DENY_SUFFIXES) or any(low.startswith(p) or f"/{p}" in low for p in DENY_PARTS)
+    name = low.rsplit("/", 1)[-1]
+    return (low.endswith(DENY_SUFFIXES) or low.startswith(DENY_TOP_DIRS)
+            or any(p in low for p in DENY_ANYWHERE) or name.startswith(DENY_NAMES))
 
 
 def main() -> None:

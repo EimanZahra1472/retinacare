@@ -6,7 +6,7 @@ __pycache__/
 *.egg-info/
 
 # Data, weights, uploads: never commit (see README for how to get them)
-data/
+/data/
 *.zip
 *.pt
 *.pth
