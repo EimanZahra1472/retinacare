@@ -29,8 +29,22 @@ train/val only; test is used once, after the "Frozen" section is complete and co
 | P10 image-level metrics | sample F1 (image with no true and no predicted label = 1; also reported over labelled images only), Hamming loss always next to the all-negative reference on the same images, exact match; groups 0 / 1 / 2+ true labels; count confusion (0,1,2,3+); all/some/none for 2+ label images; true vs predicted co-occurrence | P10 asks for evidence of multi-label handling; conventions fixed in `evaluation/multilabel.py` before any result |
 | Test evaluation set | E0 and the final model (+ any run listed in `configs/frozen.yaml` → `other_run_ids` before the test run) | baseline comparison required by the course document |
 
-## Augmentation for E3/E4 (pending E1 vs E2 val results)
-not decided yet
+## Augmentation for E3/E4 (decided 2026-12-19, validation only)
+Decision: E3 and E4 use E2's mild augmentation (`data.augment: true`). Between E2, E3 and E4 the
+loss is the only change (E3 weighted BCE, E4 focal loss); every other setting equals E2.
+
+Evidence (validation split only, read from `runs/<id>/status.json`; all three runs trained on Colab T4
+from code commit 712b7d7, clean tree, seed 42, one seed each):
+
+| Run | Change from previous | Best epoch / epochs run | Best val macro PR-AUC |
+|---|---|---|---|
+| E0_baseline_cnn | course baseline | 17 / 20 | 0.0853 |
+| E1_densenet_bce | DenseNet121, ImageNet weights | 11 / 18 (early stop) | 0.3368 |
+| E2_densenet_aug_bce | E1 + augmentation | 18 / 25 (early stop) | 0.3698 |
+
+The macro PR-AUC used for model selection averages over the labels with at least one validation
+positive (39 of 45). E2 is higher than E1 by 0.033 on one seed; a paired bootstrap on val
+(`scripts/evaluate_val.py`) gives the uncertainty. The test split was not used.
 
 ## Frozen before test evaluation
 not frozen yet

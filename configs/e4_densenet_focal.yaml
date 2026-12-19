@@ -1,4 +1,4 @@
-# E4: best of E1/E2 + focal loss (the only change). augment as for E3.
+# E4: E2 (DenseNet121 + augmentation) with focal loss: the loss is the only change.
 run_id: E4_densenet_focal
 seed: 42
 epochs: 30                 # max, including the head-only epochs
@@ -8,5 +8,5 @@ freeze: {epochs: 3, lr: 0.001}                       # head only, backbone froze
 optim: {name: adamw, lr: 0.0001, weight_decay: 0.0001}
 scheduler: {name: plateau, factor: 0.5, patience: 2} # on val macro PR-AUC
 early_stopping: {patience: 6}
-data: {augment: null, batch_size: 32, num_workers: 2}
+data: {augment: true, batch_size: 32, num_workers: 2}
 loss: {name: focal, gamma: 2.0, alpha: null}
