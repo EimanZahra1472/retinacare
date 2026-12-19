@@ -2,7 +2,9 @@
 
 CS320 (NUST SEECS, Fall 2026) project by Eiman Zahra and Fatima Ahmad: multi-label
 retinal disease recognition on MedIMeta `fundus` (RFMiD), plus the RetinaCare web app.
-The proposal PDF in this folder is the agreement with the instructor. Deadline: **21 Dec 2026**.
+The proposal PDF in this folder is the agreement with the instructor; the CS320 course project
+document (also in this folder) sets the baseline, report structure and contribution statement.
+Deadline: **21 Dec 2026**.
 
 ## Rules that must never be broken
 1. **No invented results.** Every number/plot/table comes from a real run, read from saved files.
@@ -27,6 +29,7 @@ The proposal PDF in this folder is the agreement with the instructor. Deadline: 
 Must: E0–E4 (one seed each), correct evaluation, Grad-CAM, all six app modules (Dashboard,
 Learning Center with 6 sourced articles, History kept simple), report material, README, AI_USAGE.
 Skipped: E5 and extra seeds (list as "not done" in the report). Viva guide written last.
+App priority: Retinal Image Analysis + Explainable AI first, the other four kept simple.
 
 ## Commands (Windows, from repo root)
 ```
@@ -36,10 +39,10 @@ Skipped: E5 and extra seeds (list as "not done" in the report). Viva guide writt
 .venv\Scripts\python scripts\make_colab_notebook.py     # regenerate notebooks/colab_train.ipynb
 .venv\Scripts\python scripts\make_code_zip.py           # dist/retinacare_code_<commit>.zip -> Drive MyDrive/retinacare/code/
 .venv\Scripts\python scripts\import_runs.py <results zip>
-.venv\Scripts\python scripts\evaluate_val.py --data-root dataundus   # thresholds + val metrics + P10 analysis
+.venv\Scripts\python scripts\evaluate_val.py --data-root data\fundus   # thresholds + val metrics + P10 analysis
 .venv\Scripts\python scripts\error_analysis.py --run <id> --split val
-.venv\Scripts\python scripts\gradcam_figures.py --run <id> --data-root dataundus --compare E0_baseline_cnn
-.venv\Scripts\python scripts\evaluate_test.py --data-root dataundus  # ONCE, after configs/frozen.yaml is committed
+.venv\Scripts\python scripts\gradcam_figures.py --run <id> --data-root data\fundus --compare E0_baseline_cnn
+.venv\Scripts\python scripts\evaluate_test.py --data-root data\fundus  # ONCE, after configs/frozen.yaml is committed
 ```
 Data: `data/raw/fundus.zip` (md5 e3ef6be180ec9583889d7ad8823e6eee, Zenodo record 7884735)
 extracted to `data/fundus/` (images.hdf5 skipped). Training runs on Colab (free T4) via
@@ -49,13 +52,13 @@ files only, carries the commit hash); results come back as a zip (`import_runs.p
 
 ## Layout
 `src/retinacare/{data,models,losses,training,evaluation,explain}`, `scripts/`, `configs/`,
-`tests/`, `results/` (EDA, test evaluation, exported JSON for the app), `runs/` (gitignored
+`tests/`, `results/` (EDA, val, thresholds, test, error analysis, Grad-CAM), `runs/` (gitignored
 checkpoints), `backend/` (FastAPI), `frontend/` (React+Vite+TS+Tailwind), `docs/`.
 
 ## Status
 - [x] Phase 1: repo, venv (torch 2.6.0+cpu), dataset downloaded + verified, EDA (results/eda)
 - [x] Phase 2 code: dataset, preprocessing, models, losses, metrics, thresholds, bootstrap,
-      trainer (AMP, resume), Grad-CAM, tests (26 passing), Colab notebook
+      trainer (AMP, resume), Grad-CAM, Colab notebook
 - [x] Course document checked (baseline matches); zip-based Colab workflow (tested locally)
 - [x] Evaluation code: P10 image-level analysis, evaluate_val, guarded evaluate_test, error
       analysis, Grad-CAM figures (43 tests). Report notes + contribution template drafted.
