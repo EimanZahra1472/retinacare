@@ -8,13 +8,20 @@ const VAL_COLS: [string, string][] = [
   ["val_micro_f1", "Micro F1"], ["val_sample_f1", "Sample F1"], ["val_hamming_loss", "Hamming loss"],
   ["val_hamming_all_negative_reference", "Hamming loss if nothing predicted"], ["val_exact_match", "Exact match"],
 ];
-const TEST_METRICS: [string, string, "lw" | "ex"][] = [
+const TEST_METRICS: [string, string, "lw" | "ex" | "lw05"][] = [
+  ["macro_pr_auc_all", "Macro PR-AUC, labels with 1+ cases", "lw"],
   ["macro_pr_auc_supported", "Macro PR-AUC, labels with 5+ cases", "lw"], ["macro_roc_auc_supported", "Macro ROC-AUC, 5+", "lw"],
-  ["macro_f1_supported", "Macro F1, 5+", "lw"], ["micro_f1", "Micro F1", "lw"],
+  ["macro_f1_supported", "Macro F1, 5+", "lw"], ["macro_f1_supported", "Macro F1, 5+, threshold 0.5", "lw05"],
+  ["micro_f1", "Micro F1", "lw"], ["micro_f1", "Micro F1, threshold 0.5", "lw05"],
   ["sample_f1", "Sample F1", "ex"], ["sample_f1_labelled", "Sample F1, images with a label", "ex"],
   ["hamming_loss", "Hamming loss", "ex"], ["hamming_loss_all_negative", "Hamming loss if nothing predicted", "ex"],
   ["exact_match", "Exact match", "ex"],
 ];
+const DIFF_METRICS: [string, string][] = [
+  ["macro_pr_auc_supported", "Macro PR-AUC, 5+"], ["macro_f1_supported", "Macro F1, 5+"],
+  ["micro_f1", "Micro F1"], ["sample_f1", "Sample F1"], ["exact_match", "Exact match"],
+];
+const signed = (v: number) => (v >= 0 ? "+" : "") + v.toFixed(3);
 const EXPERIMENTS = [
   ["E0", "Baseline CNN from the course brief: three convolution blocks, trained from scratch"],
   ["E1", "DenseNet121 pretrained on ImageNet"],
@@ -53,6 +60,7 @@ export default function Performance() {
         </dl>
       </Card>
 
+      {!perf.error && (<>
       <Card title="Validation results">
         {perf.loading ? <Loading /> : !val ? <NotRunYet what="Validation evaluation" /> : (
           <>
@@ -72,25 +80,47 @@ export default function Performance() {
         <Figures paths={perf.data?.figures?.val ?? []} />
       </Card>
 
-      <Card title="Test results: baseline vs final model">
+      <Card title="Test results: all five models (final model: E3)">
         {perf.loading ? <Loading /> : !test ? <NotRunYet what="Test evaluation" /> : (
           <>
             <div className="overflow-x-auto">
               <table className="w-full text-sm">
                 <thead><tr className="text-left text-xs font-medium text-slate-500"><th className="py-2 pr-4">Metric</th>
-                  {Object.keys(test.models).map((rid) => <th key={rid} className="py-2 pr-4">{runName(rid)} <span className="font-normal">(95% CI)</span></th>)}</tr></thead>
+                  {Object.keys(test.models).sort().map((rid) => <th key={rid} className="py-2 pr-4">{runName(rid)} <span className="font-normal">(95% CI)</span></th>)}</tr></thead>
                 <tbody>{TEST_METRICS.map(([k, label, kind]) => (
-                  <tr key={k} className="border-t border-slate-100">
+                  <tr key={kind + k} className="border-t border-slate-100">
                     <td className="py-2 pr-4">{label}</td>
-                    {Object.entries(test.models).map(([rid, m]: [string, any]) => {
-                      const v = kind === "lw" ? m.label_wise[k] : m.multilabel.example_based[k];
-                      const ci = test.bootstrap?.models?.[rid]?.[k];
+                    {Object.entries(test.models).sort(([a], [b]) => a.localeCompare(b)).map(([rid, m]: [string, any]) => {
+                      const v = kind === "lw" ? m.label_wise[k] : kind === "lw05" ? m["at_threshold_0.5"]?.label_wise?.[k]
+                        : m.multilabel.example_based[k];
+                      const ci = kind === "lw05" ? undefined : test.bootstrap?.models?.[rid]?.[k];
                       return <td key={rid} className="py-2 pr-4 tabular-nums">{fmt(v)}{ci?.low != null ? <span className="text-slate-500"> ({fmt(ci.low)} to {fmt(ci.high)})</span> : ""}</td>;
                     })}
                   </tr>))}</tbody>
               </table>
             </div>
-            <p className="mt-3 text-xs text-slate-500">Test split, {test.n_images} images, evaluated once on {String(test.evaluated).slice(0, 10)}.</p>
+            <p className="mt-3 text-xs text-slate-500">Test split, {test.n_images} images, evaluated once on {String(test.evaluated).slice(0, 10)}, with the thresholds chosen on validation (except the rows marked "threshold 0.5"). Brackets: 95% bootstrap interval.</p>
+            <h3 className="mt-6 text-sm font-semibold text-slate-900">Paired differences on the test split (95% intervals)</h3>
+            <p className="mt-1 text-xs text-slate-500">Each comparison was fixed before the test run. If an interval includes 0, the test set cannot tell the two models apart on that metric.</p>
+            <div className="mt-2 overflow-x-auto">
+              <table className="w-full text-sm">
+                <thead><tr className="text-left text-xs font-medium text-slate-500"><th className="py-2 pr-4">Comparison</th>
+                  {DIFF_METRICS.map(([, h]) => <th key={h} className="py-2 pr-4">{h}</th>)}</tr></thead>
+                <tbody>{Object.entries(test.bootstrap?.differences ?? {}).map(([pair, d]: [string, any]) => {
+                  const [b, a] = pair.split(" - ");
+                  return (
+                    <tr key={pair} className="border-t border-slate-100">
+                      <td className="whitespace-nowrap py-2 pr-4">{runName(b)} <span className="text-slate-500">minus</span> {runName(a)}</td>
+                      {DIFF_METRICS.map(([k]) => {
+                        const c = d[k];
+                        const zero = c?.low != null && c.low <= 0 && c.high >= 0;
+                        return <td key={k} className="whitespace-nowrap py-2 pr-4 tabular-nums">{c?.low != null ? `${signed(c.low)} to ${signed(c.high)}` : "n/a"}
+                          {zero && <span className="ml-1 text-xs text-slate-500">(includes 0)</span>}</td>;
+                      })}
+                    </tr>);
+                })}</tbody>
+              </table>
+            </div>
           </>)}
         <Figures paths={perf.data?.figures?.test ?? []} />
       </Card>
@@ -102,6 +132,7 @@ export default function Performance() {
       <Card title="About the data">
         {ds.loading ? <Loading lines={1} /> : ds.data?.overview ? <Figures paths={ds.data.overview.figures} /> : <NotRunYet what="Data exploration" />}
       </Card>
+      </>)}
     </>
   );
 }

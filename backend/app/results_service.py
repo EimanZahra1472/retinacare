@@ -53,7 +53,8 @@ def performance(results: Path) -> dict:
         test_view = {
             "evaluated": test["finished"], "n_images": test["n_images"], "min_support": test["min_support"],
             "frozen": test["frozen"],
-            "models": {rid: {"label_wise": m["label_wise"], "multilabel": m["multilabel"]}
+            "models": {rid: {"label_wise": m["label_wise"], "multilabel": m["multilabel"],
+                             "at_threshold_0.5": m.get("at_threshold_0.5")}
                        for rid, m in test["models"].items()},
             "prevalence_reference": test["prevalence_reference"],
             "bootstrap": test["bootstrap"],

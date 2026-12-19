@@ -130,7 +130,8 @@ class ModelService:
             m = json.loads(tp.read_text())["models"].get(run_id)
             if m:
                 lw, ex = m["label_wise"], m["multilabel"]["example_based"]
-                test = {"macro_pr_auc_supported": lw["macro_pr_auc_supported"],
+                test = {"macro_pr_auc": lw.get("macro_pr_auc_all"), "n_labels_all": lw.get("macro_pr_auc_all_n"),
+                        "macro_pr_auc_supported": lw["macro_pr_auc_supported"],
                         "n_labels": lw["macro_pr_auc_supported_n"],
                         "macro_f1_supported": lw["macro_f1_supported"], "sample_f1": ex["sample_f1"]}
         return val, test

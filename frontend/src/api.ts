@@ -9,7 +9,7 @@ export interface ModelStatus {
   val_macro_pr_auc: number | null; threshold_rule: string | null; labels: LabelInfo[];
   trained_at: string | null; interim: boolean;
   val_scores: { macro_pr_auc: number; n_labels: number; macro_f1_supported: number; sample_f1: number } | null;
-  test_scores: { macro_pr_auc_supported: number; n_labels: number; macro_f1_supported: number; sample_f1: number } | null;
+  test_scores: { macro_pr_auc: number | null; n_labels_all: number | null; macro_pr_auc_supported: number; n_labels: number; macro_f1_supported: number; sample_f1: number } | null;
 }
 export interface LabelResult { code: string; name: string; score: number; threshold: number; above_threshold: boolean }
 export interface Analysis { id: string; created: string; filename: string; run_id: string; smoke: boolean; results: LabelResult[] }

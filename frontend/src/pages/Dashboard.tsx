@@ -28,14 +28,15 @@ function ModelBox({ status, offline }: { status: ModelStatus | null; offline: bo
       <dl className="grid grid-cols-[auto_1fr] gap-x-4 gap-y-1.5">
         {t && <>
           <dt className="text-slate-500">Test split</dt>
-          <dd>macro PR-AUC <strong className="tabular-nums">{fmt(t.macro_pr_auc_supported)}</strong> ({t.n_labels} labels with 5+ cases), sample F1 {fmt(t.sample_f1)}</dd>
+          <dd>macro PR-AUC <strong className="tabular-nums">{fmt(t.macro_pr_auc)}</strong> ({t.n_labels_all} labels), sample F1 {fmt(t.sample_f1)}</dd>
         </>}
         <dt className="text-slate-500">Validation split</dt>
         <dd>{v ? <>macro PR-AUC <strong className="tabular-nums">{fmt(v.macro_pr_auc)}</strong> ({v.n_labels} labels), sample F1 {fmt(v.sample_f1)}</>
           : <>macro PR-AUC <strong className="tabular-nums">{fmt(status.val_macro_pr_auc)}</strong></>}</dd>
         {status.trained_at && <><dt className="text-slate-500">Trained</dt><dd>{status.trained_at.slice(0, 10)}</dd></>}
       </dl>
-      {!t && <p className="text-xs text-slate-500">Validation scores were used to choose the model, so they are optimistic. Test scores appear after the final evaluation.</p>}
+      <p className="text-xs text-slate-500">{t ? "Test scores come from one evaluation on unseen images, after every choice was fixed. Validation scores were used to choose the model, so they are optimistic."
+        : "Validation scores were used to choose the model, so they are optimistic. Test scores appear after the final evaluation."} Macro PR-AUC averages the labels that have at least one case in that split.</p>
       {status.interim && <p className="text-xs text-slate-500">Used for the demo while the last experiments run; not yet the final choice.</p>}
     </div>
   );

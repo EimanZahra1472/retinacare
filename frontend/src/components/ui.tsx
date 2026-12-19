@@ -97,7 +97,7 @@ export function ModelNote({ status }: { status: ModelStatus | null }) {
         <p className="font-medium text-slate-900">{runName(status.run_id)}</p>
         {status.interim && <p>Chosen on validation results before the final model was fixed; the final model may differ.</p>}
         {v && <p><span className="font-medium">Validation split:</span> macro PR-AUC {fmt(v.macro_pr_auc)} ({v.n_labels} labels), sample F1 {fmt(v.sample_f1)}. Optimistic, because these images also chose the model and its thresholds.</p>}
-        <p><span className="font-medium">Test split:</span> {t ? <>macro PR-AUC {fmt(t.macro_pr_auc_supported)} ({t.n_labels} labels with 5+ cases), sample F1 {fmt(t.sample_f1)}.</> : "not run yet."}</p>
+        <p><span className="font-medium">Test split:</span> {t ? <>macro PR-AUC {fmt(t.macro_pr_auc)} ({t.n_labels_all} labels), sample F1 {fmt(t.sample_f1)}. Measured once, after every choice was fixed.</> : "not run yet."}</p>
       </div>
     </div>
   );
@@ -141,5 +141,6 @@ export function figureTitle(path: string): string {
   const cc = f.match(/^fig_(.+)_count_confusion$/);
   if (cc) return `True vs predicted number of labels: ${runName(cc[1])}`;
   if (f.startsWith("gradcam_val_")) return "Grad-CAM examples on validation images";
+  if (f.startsWith("fig_sanity_")) return "Grad-CAM check: maps after the trained weights are replaced by random ones (validation images)";
   return f.replace(/[_-]+/g, " ");
 }
