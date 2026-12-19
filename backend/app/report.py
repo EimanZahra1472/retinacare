@@ -22,6 +22,10 @@ def _img(png: bytes | None, alt: str) -> str:
     return f'<img src="data:image/png;base64,{base64.b64encode(png).decode()}" alt="{html.escape(alt)}">'
 
 
+BELOW_NOTE = ("This score is below its threshold. Colours"
+              " are scaled within each image, so bright areas here may reflect a very small effect.")
+
+
 def render(analysis: dict, model_status: dict, image_png: bytes | None,
            gradcam: tuple[str, bytes] | None = None) -> str:
     e = html.escape
@@ -68,7 +72,7 @@ def render(analysis: dict, model_status: dict, image_png: bytes | None,
         r = next(x for x in res if x["code"] == code)
         cam_fig = (f'<figure>{_img(png, f"Grad-CAM for {code}")}<figcaption>Grad-CAM for <b>{e(code)}</b> ({e(r["name"])}), '
                    f'model score {r["score"]:.3f}. Full map, nothing hidden. Red: regions that raised this score most. '
-                   f'It does not mark lesions.</figcaption></figure>')
+                   f'It does not mark lesions.{"" if r["above_threshold"] else " " + BELOW_NOTE}</figcaption></figure>')
     else:
         cam_fig = '<figure><div class="noimg">Grad-CAM not available for this analysis</div><figcaption>&nbsp;</figcaption></figure>'
 

@@ -246,3 +246,14 @@ def test_frozen_final_model_is_served_as_final_not_interim(env, tmp_path):
         st = c.get("/api/model").json()
         assert st["available"] and st["run_id"] == "E3_fake" and st["source"] == "configs/frozen.yaml"
         assert st["is_frozen_final"] is True and st["interim"] is False
+
+
+def test_report_notes_a_gradcam_for_a_label_below_its_threshold():
+    from backend.app import report
+    res = [{"code": "DR", "name": "Diabetic retinopathy", "score": 0.2, "threshold": 0.66, "above_threshold": False}]
+    a = {"id": "x", "created": "2026-12-19", "filename": "f.png", "run_id": "E3", "smoke": False, "results": res}
+    st = {"labels": [], "is_frozen_final": True}
+    png = b"fake image bytes"
+    assert report.BELOW_NOTE in report.render(a, st, png, ("DR", png))
+    res[0].update(score=0.9, above_threshold=True)
+    assert report.BELOW_NOTE not in report.render(a, st, png, ("DR", png))

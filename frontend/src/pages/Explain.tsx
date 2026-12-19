@@ -33,7 +33,7 @@ export default function Explain({ status }: { status: ModelStatus | null }) {
       {a && current && (
         <div className="grid gap-6 lg:grid-cols-[minmax(0,1fr)_340px] xl:grid-cols-[minmax(0,1fr)_380px]">
           <GradcamPanel key={a.id} analysisId={a.id} filename={a.filename} code={current.code}
-                        enabled={!!status?.available} />
+                        below={!current.above_threshold} enabled={!!status?.available} />
           <aside className="space-y-6">
             <SelectedLabel r={current} info={info.get(current.code)} />
             <LabelSwitcher sorted={sorted} above={above} current={current.code}
@@ -64,7 +64,7 @@ export default function Explain({ status }: { status: ModelStatus | null }) {
 }
 
 /** Dark viewer with the compare slider, opacity, presets and colour scale. Heat maps are cached per label. */
-function GradcamPanel({ analysisId, filename, code, enabled }: { analysisId: string; filename: string; code: string; enabled: boolean }) {
+function GradcamPanel({ analysisId, filename, code, below, enabled }: { analysisId: string; filename: string; code: string; below: boolean; enabled: boolean }) {
   const cache = useRef(new Map<string, Heat>());
   const [maps, setMaps] = useState<Heat | null>(null);
   const [fullMap, setFullMap] = useState(false);
@@ -107,6 +107,11 @@ function GradcamPanel({ analysisId, filename, code, enabled }: { analysisId: str
       <CompareViewer original={imageUrl(analysisId)} heat={heat} heatAlt={`Grad-CAM map for ${code}`}
                      opacity={opacity} pos={pos} onPos={setPos} busy={busy} />
       {error && <div className="mt-3"><ErrorState message={error} /></div>}
+      {below && (
+        <p className="mt-3 border-l-2 border-ink-400 px-3 text-xs leading-relaxed text-ink-200">
+          This score is below its threshold. Colours are scaled within each image, so bright areas here may reflect a very small effect.
+        </p>
+      )}
       {maps && (
         <div className="mt-3 flex flex-wrap items-center justify-between gap-x-4 gap-y-2 px-1 text-xs">
           <p className="text-ink-400">{fullMap ? "Full map, including the black border around the retina." : "Map hidden outside the retina for display."}</p>
